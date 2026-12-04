@@ -2,11 +2,16 @@ import { describe, expect, it } from "vitest";
 import type { Lead } from "@/lib/crm-types";
 import {
   ANALISE_PARADA_DIAS,
+  computeConversionByOrigin,
   computeDashboardMetrics,
   computeDashboardReminders,
   computeLeadsByOrigin,
   computeLeadsByStage,
+  computeMonthlyGoal,
   computeNewLeadsByWeek,
+  computeStageConversion,
+  computeStalledByStage,
+  computeStalledLeads,
   computeTodayPriorities,
   getMondayYmd,
   isActiveLeadStatus,
@@ -69,18 +74,18 @@ function makeLead(overrides: Partial<Lead> = {}): Lead {
     motivo_perda: null,
     data_reativacao: overrides.data_reativacao ?? null,
     created_at: overrides.created_at ?? "2026-11-30T15:00:00.000Z",
-    updated_at: "2026-11-30T15:00:00.000Z",
+    updated_at: overrides.updated_at ?? "2026-11-30T15:00:00.000Z",
   };
 }
 
 describe("crm-dashboard", () => {
-  it("define corretamente etapas ativas excluindo Sem interesse, Venda realizada e Lista", () => {
+  it("define corretamente etapas ativas excluindo Reprovado, Sem interesse, Venda realizada e Lista", () => {
     expect(isActiveLeadStatus("Novo cliente")).toBe(true);
     expect(isActiveLeadStatus("1 contato")).toBe(true);
     expect(isActiveLeadStatus("Em atendimento")).toBe(true);
     expect(isActiveLeadStatus("Em análise")).toBe(true);
     expect(isActiveLeadStatus("Aprovado")).toBe(true);
-    expect(isActiveLeadStatus("Reprovado")).toBe(true);
+    expect(isActiveLeadStatus("Reprovado")).toBe(false);
     expect(isActiveLeadStatus("Remarketing")).toBe(true);
     expect(isActiveLeadStatus("Sem interesse")).toBe(false);
     expect(isActiveLeadStatus("Venda realizada")).toBe(false);
@@ -159,10 +164,30 @@ describe("crm-dashboard", () => {
     expect(ANALISE_PARADA_DIAS).toBe(5);
 
     const leads: Lead[] = [
-      makeLead({ id: "bolsao-futuro", nome: "Futuro", status: "Remarketing", data_reativacao: "2026-12-11" }),
-      makeLead({ id: "bolsao-hoje", nome: "Reativar Hoje", status: "Remarketing", data_reativacao: "2026-12-10" }),
-      makeLead({ id: "bolsao-vencido", nome: "Reativar Vencido", status: "Remarketing", data_reativacao: "2026-12-07" }),
-      makeLead({ id: "sem-passo", nome: "Sem Passo", status: "Em atendimento", proximo_contato: null }),
+      makeLead({
+        id: "bolsao-futuro",
+        nome: "Futuro",
+        status: "Remarketing",
+        data_reativacao: "2026-12-11",
+      }),
+      makeLead({
+        id: "bolsao-hoje",
+        nome: "Reativar Hoje",
+        status: "Remarketing",
+        data_reativacao: "2026-12-10",
+      }),
+      makeLead({
+        id: "bolsao-vencido",
+        nome: "Reativar Vencido",
+        status: "Remarketing",
+        data_reativacao: "2026-12-07",
+      }),
+      makeLead({
+        id: "sem-passo",
+        nome: "Sem Passo",
+        status: "Em atendimento",
+        proximo_contato: null,
+      }),
       makeLead({
         id: "analise-5d",
         nome: "Analise 5d",
@@ -187,11 +212,36 @@ describe("crm-dashboard", () => {
         credito_status: "Em análise",
         credito_data_envio: "2026-12-04", // 6 dias: ENTRA
       }),
-      makeLead({ id: "hoje", nome: "Contato Hoje", status: "1 contato", proximo_contato: "2026-12-10" }),
-      makeLead({ id: "atrasado-2d", nome: "Atrasado 2d", status: "Novo cliente", proximo_contato: "2026-12-08" }),
-      makeLead({ id: "atrasado-5d", nome: "Atrasado 5d", status: "Novo cliente", proximo_contato: "2026-12-05" }),
-      makeLead({ id: "vendido", nome: "Vendido", status: "Venda realizada", proximo_contato: null }),
-      makeLead({ id: "perdido", nome: "Perdido", status: "Sem interesse", proximo_contato: "2026-12-01" }),
+      makeLead({
+        id: "hoje",
+        nome: "Contato Hoje",
+        status: "1 contato",
+        proximo_contato: "2026-12-10",
+      }),
+      makeLead({
+        id: "atrasado-2d",
+        nome: "Atrasado 2d",
+        status: "Novo cliente",
+        proximo_contato: "2026-12-08",
+      }),
+      makeLead({
+        id: "atrasado-5d",
+        nome: "Atrasado 5d",
+        status: "Novo cliente",
+        proximo_contato: "2026-12-05",
+      }),
+      makeLead({
+        id: "vendido",
+        nome: "Vendido",
+        status: "Venda realizada",
+        proximo_contato: null,
+      }),
+      makeLead({
+        id: "perdido",
+        nome: "Perdido",
+        status: "Sem interesse",
+        proximo_contato: "2026-12-01",
+      }),
       makeLead({ id: "lista", nome: "Lista", status: "Lista", proximo_contato: null }),
     ];
 
@@ -233,6 +283,164 @@ describe("crm-dashboard", () => {
     expect(weekly[7]).toEqual({ weekStart: "2026-11-30", label: "30/11", count: 2 });
     expect(weekly[6]).toEqual({ weekStart: "2026-11-23", label: "23/11", count: 1 });
     expect(weekly[0]?.weekStart).toBe("2026-10-12");
+  });
+
+  it("não conta Reprovado como em andamento no painel", () => {
+    const todayRef = new Date("2026-12-01T12:00:00.000Z");
+    const leads: Lead[] = [
+      makeLead({ id: "1", nome: "Ana", status: "1 contato" }),
+      makeLead({ id: "2", nome: "Beto", status: "Reprovado", proximo_contato: "2026-11-30" }),
+      makeLead({ id: "3", nome: "Caio", status: "Aprovado" }),
+    ];
+    const metrics = computeDashboardMetrics(leads, todayRef);
+    expect(metrics.emAtendimento).toBe(2);
+    expect(metrics.retornosPendentes).toBe(0);
+    // O Reprovado não aparece nas prioridades; os outros dois sim (sem próximo passo)
+    expect(computeTodayPriorities(leads, todayRef).map((p) => p.lead.id)).toEqual(["1", "3"]);
+  });
+
+  it("calcula a meta do mês com as vendas atualizadas no mês atual", () => {
+    // 2026-12-10 em Fortaleza
+    const todayRef = new Date("2026-12-10T15:00:00.000Z");
+    const leads: Lead[] = [
+      makeLead({ id: "v1", status: "Venda realizada", updated_at: "2026-12-03T12:00:00.000Z" }),
+      // Venda de novembro, sem atualização em dezembro: fora da meta do mês
+      makeLead({ id: "v2", status: "Venda realizada", updated_at: "2026-11-28T12:00:00.000Z" }),
+      makeLead({ id: "v3", status: "Aprovado", updated_at: "2026-12-05T12:00:00.000Z" }),
+    ];
+    const goal = computeMonthlyGoal(leads, todayRef);
+    expect(goal.monthKey).toBe("2026-12");
+    expect(goal.monthLabel).toBe("dezembro de 2026");
+    expect(goal.sales).toBe(1);
+    expect(goal.goal).toBe(2);
+    expect(goal.remaining).toBe(1);
+    expect(goal.reached).toBe(false);
+    expect(goal.progress).toBe(0.5);
+
+    const goalDone = computeMonthlyGoal(
+      [
+        makeLead({ id: "a", status: "Venda realizada", updated_at: "2026-12-01T12:00:00.000Z" }),
+        makeLead({ id: "b", status: "Venda realizada", updated_at: "2026-12-02T12:00:00.000Z" }),
+        makeLead({ id: "c", status: "Venda realizada", updated_at: "2026-12-09T12:00:00.000Z" }),
+      ],
+      todayRef,
+    );
+    expect(goalDone.sales).toBe(3);
+    expect(goalDone.remaining).toBe(0);
+    expect(goalDone.reached).toBe(true);
+    expect(goalDone.progress).toBe(1);
+  });
+
+  it("calcula conversão por etapa a partir do retrato do funil", () => {
+    const leads: Lead[] = [
+      makeLead({ id: "1", status: "Novo cliente" }),
+      makeLead({ id: "2", status: "1 contato" }),
+      makeLead({ id: "3", status: "Em atendimento" }),
+      makeLead({ id: "4", status: "Aprovado" }),
+      makeLead({ id: "5", status: "Venda realizada" }),
+      // Etapas laterais não contam como avanço no funil principal
+      makeLead({ id: "6", status: "Reprovado" }),
+      makeLead({ id: "7", status: "Remarketing" }),
+      makeLead({ id: "8", status: "Sem interesse" }),
+      makeLead({ id: "9", status: "Lista" }),
+    ];
+    const conversion = computeStageConversion(leads);
+    // Entradas: Novo 5, 1 contato 4, Em atendimento 3, Em análise 2, Aprovado 2, Venda 1
+    expect(conversion.totalEntered).toBe(5);
+    expect(conversion.totalSales).toBe(1);
+    expect(conversion.overallRate).toBeCloseTo(0.2);
+    expect(conversion.points[0]).toEqual({
+      from: "Novo cliente",
+      to: "1 contato",
+      enteredFrom: 5,
+      enteredTo: 4,
+      rate: 0.8,
+    });
+    expect(conversion.points[2]).toEqual({
+      from: "Em atendimento",
+      to: "Em análise",
+      enteredFrom: 3,
+      enteredTo: 2,
+      rate: expect.closeTo(2 / 3),
+    });
+    expect(conversion.points[4]).toEqual({
+      from: "Aprovado",
+      to: "Venda realizada",
+      enteredFrom: 2,
+      enteredTo: 1,
+      rate: 0.5,
+    });
+
+    const empty = computeStageConversion([]);
+    expect(empty.totalEntered).toBe(0);
+    expect(empty.overallRate).toBeNull();
+    expect(empty.points[0]?.rate).toBeNull();
+  });
+
+  it("calcula conversão por origem com vendas e taxa", () => {
+    const leads: Lead[] = [
+      makeLead({ id: "1", status: "Venda realizada", origem: "Lista fria" }),
+      makeLead({ id: "2", status: "Em atendimento", origem: "Lista fria" }),
+      makeLead({ id: "3", status: "Novo cliente", origem: "Lista fria" }),
+      makeLead({ id: "4", status: "Novo cliente", origem: "Instagram" }),
+      makeLead({ id: "5", status: "1 contato", origem: "Instagram" }),
+    ];
+    expect(computeConversionByOrigin(leads)).toEqual([
+      { origem: "Lista fria", total: 3, sales: 1, rate: expect.closeTo(1 / 3) },
+      { origem: "Instagram", total: 2, sales: 0, rate: 0 },
+    ]);
+    expect(computeConversionByOrigin([])).toEqual([]);
+  });
+
+  it("lista os leads parados há mais tempo e o tempo médio por etapa", () => {
+    // 2026-12-10 em Fortaleza
+    const todayRef = new Date("2026-12-10T15:00:00.000Z");
+    const leads: Lead[] = [
+      makeLead({
+        id: "parado-10d",
+        nome: "Parado 10d",
+        status: "Em atendimento",
+        updated_at: "2026-11-30T12:00:00.000Z",
+      }),
+      makeLead({
+        id: "parado-3d",
+        nome: "Parado 3d",
+        status: "Em atendimento",
+        updated_at: "2026-12-07T12:00:00.000Z",
+      }),
+      makeLead({
+        id: "hoje",
+        nome: "Hoje",
+        status: "Novo cliente",
+        updated_at: "2026-12-10T12:00:00.000Z",
+      }),
+      // Reprovado parado há muito tempo não entra na lista
+      makeLead({
+        id: "reprovado",
+        nome: "Reprovado",
+        status: "Reprovado",
+        updated_at: "2026-11-01T12:00:00.000Z",
+      }),
+      makeLead({
+        id: "vendido",
+        nome: "Vendido",
+        status: "Venda realizada",
+        updated_at: "2026-11-01T12:00:00.000Z",
+      }),
+    ];
+    const stalled = computeStalledLeads(leads, 5, todayRef);
+    expect(stalled.map((item) => item.lead.id)).toEqual(["parado-10d", "parado-3d", "hoje"]);
+    expect(stalled[0]?.daysStalled).toBe(10);
+    expect(stalled[1]?.daysStalled).toBe(3);
+    expect(stalled[2]?.daysStalled).toBe(0);
+
+    const byStage = computeStalledByStage(leads, todayRef);
+    const emAtendimento = byStage.find((entry) => entry.status === "Em atendimento");
+    expect(emAtendimento).toEqual({ status: "Em atendimento", count: 2, avgDaysStalled: 6.5 });
+    const reprovado = byStage.find((entry) => entry.status === "Reprovado");
+    expect(reprovado).toEqual({ status: "Reprovado", count: 0, avgDaysStalled: null });
+    const novo = byStage.find((entry) => entry.status === "Novo cliente");
+    expect(novo).toEqual({ status: "Novo cliente", count: 1, avgDaysStalled: 0 });
   });
 
   it("calcula dados de etapa na ordem do funil e de origem ordenados por quantidade", () => {
@@ -374,32 +582,72 @@ describe("crm-dashboard", () => {
   });
 
   it("não gera lembretes apenas por faltar um próximo passo ao cliente", () => {
-    expect(computeDashboardReminders([], [], [makeLead()], new Date("2026-12-03T15:00:00Z"))).toEqual([]);
+    expect(
+      computeDashboardReminders([], [], [makeLead()], new Date("2026-12-03T15:00:00Z")),
+    ).toEqual([]);
   });
 
   it("exclui tarefas canceladas e usa a virada do dia em Fortaleza", () => {
     const item: AgendaItem = {
-      id: "a1", user_id: "user-1", lead_id: null, tipo: "Tarefa", titulo: "Compromisso",
-      descricao: "", data_agenda: "2026-12-03", hora: null, local: null,
-      status: "Pendente", concluido_em: null, created_at: "2026-12-03T12:00:00Z", updated_at: "2026-12-03T12:00:00Z",
+      id: "a1",
+      user_id: "user-1",
+      lead_id: null,
+      tipo: "Tarefa",
+      titulo: "Compromisso",
+      descricao: "",
+      data_agenda: "2026-12-03",
+      hora: null,
+      local: null,
+      status: "Pendente",
+      concluido_em: null,
+      created_at: "2026-12-03T12:00:00Z",
+      updated_at: "2026-12-03T12:00:00Z",
     };
-    expect(computeDashboardReminders([{ ...item, status: "Cancelada" }], [], [], new Date("2026-12-04T01:00:00Z"))).toEqual([]);
-    expect(computeDashboardReminders([item], [], [], new Date("2026-12-04T01:00:00Z"))[0]?.isOverdue).toBe(false);
-    expect(computeDashboardReminders([item], [], [], new Date("2026-12-04T03:01:00Z"))[0]?.overdueDays).toBe(1);
+    expect(
+      computeDashboardReminders(
+        [{ ...item, status: "Cancelada" }],
+        [],
+        [],
+        new Date("2026-12-04T01:00:00Z"),
+      ),
+    ).toEqual([]);
+    expect(
+      computeDashboardReminders([item], [], [], new Date("2026-12-04T01:00:00Z"))[0]?.isOverdue,
+    ).toBe(false);
+    expect(
+      computeDashboardReminders([item], [], [], new Date("2026-12-04T03:01:00Z"))[0]?.overdueDays,
+    ).toBe(1);
   });
 
   it("exclui follow-ups encerrados e futuros, mantendo ativos atrasados", () => {
     const fu: LeadFollowUp = {
-      id: "fu1", user_id: "user-1", lead_id: "lead-1", tipo: "Documentação pendente",
-      data_inicio: "2026-12-01", frequencia_dias: 3, horario_preferencial: null,
-      observacoes: "", proxima_data: "2026-12-02", status: "Ativo", ultima_interacao_em: null,
-      ultimo_resultado: null, total_concluidos: 0, encerrado_em: null,
-      created_at: "2026-12-01T12:00:00Z", updated_at: "2026-12-01T12:00:00Z",
+      id: "fu1",
+      user_id: "user-1",
+      lead_id: "lead-1",
+      tipo: "Documentação pendente",
+      data_inicio: "2026-12-01",
+      frequencia_dias: 3,
+      horario_preferencial: null,
+      observacoes: "",
+      proxima_data: "2026-12-02",
+      status: "Ativo",
+      ultima_interacao_em: null,
+      ultimo_resultado: null,
+      total_concluidos: 0,
+      encerrado_em: null,
+      created_at: "2026-12-01T12:00:00Z",
+      updated_at: "2026-12-01T12:00:00Z",
     };
-    const reminders = computeDashboardReminders([], [fu,
-      { ...fu, id: "closed", status: "Encerrado" },
-      { ...fu, id: "future", proxima_data: "2026-12-04" },
-    ], [makeLead()], new Date("2026-12-03T15:00:00Z"));
+    const reminders = computeDashboardReminders(
+      [],
+      [
+        fu,
+        { ...fu, id: "closed", status: "Encerrado" },
+        { ...fu, id: "future", proxima_data: "2026-12-04" },
+      ],
+      [makeLead()],
+      new Date("2026-12-03T15:00:00Z"),
+    );
     expect(reminders.map((r) => r.id)).toEqual(["followup-fu1"]);
     expect(reminders[0]?.overdueDays).toBe(1);
   });
