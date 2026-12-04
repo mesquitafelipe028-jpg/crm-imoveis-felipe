@@ -25,7 +25,16 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { ChevronsDownUp, ChevronsUpDown, Download, LogOut, Plus, Search, UserRound, X } from "lucide-react";
+import {
+  ChevronsDownUp,
+  ChevronsUpDown,
+  Download,
+  LogOut,
+  Plus,
+  Search,
+  UserRound,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import { KanbanColumn } from "@/components/KanbanColumn";
 import { LeadCard } from "@/components/LeadCard";
@@ -60,6 +69,7 @@ import {
   deleteLead,
   latestNotesQueryOptions,
   leadsQueryOptions,
+  sortLeadsByUpdatedAt,
   updateLead,
   type LeadInput,
 } from "@/lib/crm-store";
@@ -78,9 +88,15 @@ export const Route = createFileRoute("/_authenticated/")({
   head: () => ({
     meta: [
       { title: "Painel — Meu CRM" },
-      { name: "description", content: "Painel, funil Kanban e follow-ups do seu CRM imobiliário pessoal." },
+      {
+        name: "description",
+        content: "Painel, funil Kanban e follow-ups do seu CRM imobiliário pessoal.",
+      },
       { property: "og:title", content: "Painel — Meu CRM" },
-      { property: "og:description", content: "Painel, funil Kanban e follow-ups do seu CRM imobiliário pessoal." },
+      {
+        property: "og:description",
+        content: "Painel, funil Kanban e follow-ups do seu CRM imobiliário pessoal.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -150,13 +166,8 @@ function FunnelPage() {
     updateCollapsed(allCollapsed ? new Set() : new Set(LEAD_STATUSES));
   };
   const moveMutation = useMutation({
-    mutationFn: ({
-      id,
-      patch,
-    }: {
-      id: string;
-      patch: Parameters<typeof updateLead>[2];
-    }) => updateLead(user.id, id, patch),
+    mutationFn: ({ id, patch }: { id: string; patch: Parameters<typeof updateLead>[2] }) =>
+      updateLead(user.id, id, patch),
     onSuccess: (updated) => {
       void queryClient.invalidateQueries({ queryKey: ["leads", user.id] });
       setPendingLossLead(null);
@@ -243,7 +254,7 @@ function FunnelPage() {
   );
 
   const filteredLeads = useMemo(
-    () => leads.filter((lead) => matchesLeadSearch(lead, search)),
+    () => sortLeadsByUpdatedAt(leads.filter((lead) => matchesLeadSearch(lead, search))),
     [leads, search],
   );
 
@@ -298,7 +309,9 @@ function FunnelPage() {
 
   function handleExportCsv() {
     downloadLeadsCsv(leads);
-    toast.success(`Exportação concluída (${leads.length} ${leads.length === 1 ? "lead" : "leads"}).`);
+    toast.success(
+      `Exportação concluída (${leads.length} ${leads.length === 1 ? "lead" : "leads"}).`,
+    );
   }
 
   async function handleLogout() {

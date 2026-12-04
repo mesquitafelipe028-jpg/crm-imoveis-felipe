@@ -49,38 +49,27 @@ interface SmartFollowUpsTabProps {
   logs: LeadFollowUpLog[];
 }
 
-export function SmartFollowUpsTab({
-  userId,
-  leads,
-  followUps,
-  logs,
-}: SmartFollowUpsTabProps) {
+export function SmartFollowUpsTab({ userId, leads, followUps, logs }: SmartFollowUpsTabProps) {
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<FilterKey>("hoje");
   const [completingItem, setCompletingItem] = useState<SmartFollowUpItem | null>(null);
   const [datePickerId, setDatePickerId] = useState<string | null>(null);
   const [customDate, setCustomDate] = useState("");
 
-  const buckets = useMemo(
-    () => classifySmartFollowUps(followUps, leads),
-    [followUps, leads],
-  );
+  const buckets = useMemo(() => classifySmartFollowUps(followUps, leads), [followUps, leads]);
   const leadById = useMemo(() => new Map(leads.map((l) => [l.id, l])), [leads]);
 
   const invalidateAll = () => {
     void queryClient.invalidateQueries({ queryKey: ["lead-follow-ups", userId] });
     void queryClient.invalidateQueries({ queryKey: ["lead-follow-up-logs", userId] });
     void queryClient.invalidateQueries({ queryKey: ["lead-activities"] });
+    // Concluir o contato atualiza o lead: recarrega o funil para ele subir ao topo.
+    void queryClient.invalidateQueries({ queryKey: ["leads", userId] });
   };
 
   const completeMutation = useMutation({
-    mutationFn: ({
-      followUp,
-      input,
-    }: {
-      followUp: LeadFollowUp;
-      input: FollowUpCompleteInput;
-    }) => completeLeadFollowUp(userId, followUp, input),
+    mutationFn: ({ followUp, input }: { followUp: LeadFollowUp; input: FollowUpCompleteInput }) =>
+      completeLeadFollowUp(userId, followUp, input),
     onSuccess: (updated) => {
       invalidateAll();
       setCompletingItem(null);
@@ -118,8 +107,7 @@ export function SmartFollowUpsTab({
     onError: (err) => toast.error(err.message),
   });
 
-  const busy =
-    completeMutation.isPending || postponeMutation.isPending || statusMutation.isPending;
+  const busy = completeMutation.isPending || postponeMutation.isPending || statusMutation.isPending;
 
   const filterOptions: Array<{ key: FilterKey; label: string; count: number; danger?: boolean }> = [
     { key: "hoje", label: "Hoje", count: buckets.hoje.length },
@@ -158,9 +146,7 @@ export function SmartFollowUpsTab({
     <div className="mx-auto max-w-4xl space-y-5 px-4 py-5 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="font-display text-lg font-bold text-foreground">
-            Follow-up Inteligente
-          </h2>
+          <h2 className="font-display text-lg font-bold text-foreground">Follow-up Inteligente</h2>
           <p className="text-xs text-muted-foreground">
             Acompanhamentos recorrentes vinculados aos seus clientes
           </p>
@@ -207,8 +193,8 @@ export function SmartFollowUpsTab({
               Nenhum acompanhamento nesta lista.
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Abra a ficha de um cliente e toque em &ldquo;Configurar Follow-up&rdquo; para
-              ativar lembretes recorrentes.
+              Abra a ficha de um cliente e toque em &ldquo;Configurar Follow-up&rdquo; para ativar
+              lembretes recorrentes.
             </p>
           </div>
         ) : (
@@ -233,8 +219,7 @@ export function SmartFollowUpsTab({
                         <StageBadge status={lead.status} />
                         {overdueDays > 0 && (
                           <span className="rounded-full bg-overdue-bg px-2 py-0.5 text-[11px] font-semibold text-destructive">
-                            Atrasado há {overdueDays}{" "}
-                            {overdueDays === 1 ? "dia" : "dias"}
+                            Atrasado há {overdueDays} {overdueDays === 1 ? "dia" : "dias"}
                           </span>
                         )}
                         {isPaused && (
@@ -280,9 +265,7 @@ export function SmartFollowUpsTab({
                       </span>
                     </div>
                     <div>
-                      <span className="block text-[11px] text-muted-foreground">
-                        Data prevista
-                      </span>
+                      <span className="block text-[11px] text-muted-foreground">Data prevista</span>
                       <span className="inline-flex items-center gap-1 font-semibold text-foreground">
                         <Clock className="size-3 text-primary" />
                         {formatDateBR(followUp.proxima_data)}
@@ -298,9 +281,7 @@ export function SmartFollowUpsTab({
                       <span className="font-medium text-foreground">
                         {followUp.ultima_interacao_em
                           ? `${formatDateTimeBR(followUp.ultima_interacao_em)}${
-                              followUp.ultimo_resultado
-                                ? ` • ${followUp.ultimo_resultado}`
-                                : ""
+                              followUp.ultimo_resultado ? ` • ${followUp.ultimo_resultado}` : ""
                             }`
                           : "Nenhum contato concluído"}
                       </span>

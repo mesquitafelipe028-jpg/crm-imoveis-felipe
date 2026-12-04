@@ -1,13 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
-import {
-  addDaysYmd,
-  diffDaysYmd,
-  getDateStringInFortaleza,
-  type Lead,
-} from "@/lib/crm-types";
+import { addDaysYmd, diffDaysYmd, getDateStringInFortaleza, type Lead } from "@/lib/crm-types";
 import { formatTimeBR } from "@/lib/crm-agenda";
+import { touchLead } from "@/lib/crm-store";
 
 export const FOLLOW_UP_TYPES = [
   "Primeiro contato",
@@ -81,7 +77,10 @@ export interface LeadFollowUpLog {
 export const followUpConfigSchema = z.object({
   ativo: z.boolean(),
   tipo: z.enum(FOLLOW_UP_TYPES),
-  data_inicio: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Informe a data do primeiro contato."),
+  data_inicio: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Informe a data do primeiro contato."),
   frequencia_dias: z
     .number()
     .int("Informe um número inteiro de dias.")
@@ -94,7 +93,10 @@ export const followUpConfigSchema = z.object({
     .nullable()
     .optional(),
   observacoes: z.string().trim().max(2000, "Observações muito longas.").default(""),
-  proxima_data: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Informe a próxima data de retorno."),
+  proxima_data: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Informe a próxima data de retorno."),
 });
 
 export type FollowUpConfigInput = z.infer<typeof followUpConfigSchema>;
@@ -286,9 +288,7 @@ export async function completeLeadFollowUp(
   const parsed = followUpCompleteSchema.parse(input);
   const today = getDateStringInFortaleza();
   const nextDate =
-    followUp.status === "Ativo"
-      ? computeNextFollowUpDate(today, followUp.frequencia_dias)
-      : null;
+    followUp.status === "Ativo" ? computeNextFollowUpDate(today, followUp.frequencia_dias) : null;
 
   const { error: logError } = await supabase.from("lead_follow_up_logs").insert({
     user_id: userId,
@@ -314,6 +314,8 @@ export async function completeLeadFollowUp(
     .select("*")
     .single();
   if (error) throw new Error("Não foi possível programar o próximo lembrete.");
+  // Registrar o contato atualiza o lead: ele sobe para o topo da coluna.
+  await touchLead(followUp.lead_id);
   return data as LeadFollowUp;
 }
 
@@ -352,10 +354,7 @@ export async function setLeadFollowUpStatus(
   return data as LeadFollowUp;
 }
 
-export async function closeActiveLeadFollowUps(
-  userId: string,
-  leadId: string,
-): Promise<void> {
+export async function closeActiveLeadFollowUps(userId: string, leadId: string): Promise<void> {
   const { error } = await supabase
     .from("lead_follow_ups")
     .update({

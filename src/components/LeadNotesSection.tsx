@@ -75,6 +75,8 @@ export function LeadNotesSection({ userId, leadId }: LeadNotesSectionProps) {
       setError(null);
       void queryClient.invalidateQueries({ queryKey: ["lead_notes", userId, leadId] });
       void queryClient.invalidateQueries({ queryKey: ["lead_notes_latest", userId] });
+      // A anotação atualiza o lead: recarrega o funil para ele subir ao topo.
+      void queryClient.invalidateQueries({ queryKey: ["leads", userId] });
       toast.success("Anotação adicionada!");
     },
     onError: (err) => {
@@ -109,7 +111,10 @@ export function LeadNotesSection({ userId, leadId }: LeadNotesSectionProps) {
   }
 
   return (
-    <section aria-label="Histórico" className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+    <section
+      aria-label="Histórico"
+      className="rounded-2xl border border-border bg-card p-5 shadow-xs"
+    >
       <h2 className="text-lg font-bold text-foreground">Histórico</h2>
 
       <form onSubmit={handleAdd} className="mt-3 space-y-2.5">
@@ -157,7 +162,9 @@ export function LeadNotesSection({ userId, leadId }: LeadNotesSectionProps) {
                     <ActivityIcon tipo={entry.activity.tipo} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-foreground">{entry.activity.descricao}</p>
+                    <p className="text-sm font-medium text-foreground">
+                      {entry.activity.descricao}
+                    </p>
                     <time className="text-xs text-muted-foreground">
                       {formatDateTimeBR(entry.created_at)}
                     </time>
@@ -168,46 +175,49 @@ export function LeadNotesSection({ userId, leadId }: LeadNotesSectionProps) {
 
             const { note } = entry;
             return (
-            <article key={note.id} className="rounded-xl border border-border bg-background p-3.5">
-              <div className="flex items-start justify-between gap-2">
-                <time className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                  <NotebookPen className="size-3.5 text-primary" />
-                  {formatDateTimeBR(note.created_at)}
-                </time>
-                {confirmNoteId === note.id ? (
-                  <div className="flex items-center gap-1.5">
+              <article
+                key={note.id}
+                className="rounded-xl border border-border bg-background p-3.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <time className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                    <NotebookPen className="size-3.5 text-primary" />
+                    {formatDateTimeBR(note.created_at)}
+                  </time>
+                  {confirmNoteId === note.id ? (
+                    <div className="flex items-center gap-1.5">
+                      <Button
+                        variant="ghost"
+                        type="button"
+                        disabled={deleteMutation.isPending}
+                        onClick={() => deleteMutation.mutate(note.id)}
+                        className="min-h-11 rounded-lg bg-destructive px-3 text-xs font-semibold text-destructive-foreground"
+                      >
+                        {deleteMutation.isPending ? "Excluindo..." : "Confirmar"}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        type="button"
+                        onClick={() => setConfirmNoteId(null)}
+                        className="min-h-11 rounded-lg border border-border px-3 text-xs font-medium text-foreground"
+                      >
+                        Cancelar
+                      </Button>
+                    </div>
+                  ) : (
                     <Button
                       variant="ghost"
                       type="button"
-                      disabled={deleteMutation.isPending}
-                      onClick={() => deleteMutation.mutate(note.id)}
-                      className="min-h-11 rounded-lg bg-destructive px-3 text-xs font-semibold text-destructive-foreground"
+                      aria-label="Excluir anotação"
+                      onClick={() => setConfirmNoteId(note.id)}
+                      className="min-h-11 min-w-11 rounded-lg text-muted-foreground hover:bg-overdue-bg hover:text-destructive"
                     >
-                      {deleteMutation.isPending ? "Excluindo..." : "Confirmar"}
+                      <Trash2 className="size-4" />
                     </Button>
-                    <Button
-                      variant="ghost"
-                      type="button"
-                      onClick={() => setConfirmNoteId(null)}
-                      className="min-h-11 rounded-lg border border-border px-3 text-xs font-medium text-foreground"
-                    >
-                      Cancelar
-                    </Button>
-                  </div>
-                ) : (
-                  <Button
-                    variant="ghost"
-                    type="button"
-                    aria-label="Excluir anotação"
-                    onClick={() => setConfirmNoteId(note.id)}
-                    className="min-h-11 min-w-11 rounded-lg text-muted-foreground hover:bg-overdue-bg hover:text-destructive"
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                )}
-              </div>
-              <p className="mt-2 whitespace-pre-wrap text-sm text-foreground">{note.texto}</p>
-            </article>
+                  )}
+                </div>
+                <p className="mt-2 whitespace-pre-wrap text-sm text-foreground">{note.texto}</p>
+              </article>
             );
           })
         )}

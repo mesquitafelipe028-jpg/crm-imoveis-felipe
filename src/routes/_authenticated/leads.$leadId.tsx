@@ -94,18 +94,30 @@ export const Route = createFileRoute("/_authenticated/leads/$leadId")({
     await Promise.all([
       context.queryClient.ensureQueryData(leadQueryOptions(context.user.id, params.leadId)),
       context.queryClient.ensureQueryData(leadNotesQueryOptions(context.user.id, params.leadId)),
-      context.queryClient.ensureQueryData(leadAgendaItemsQueryOptions(context.user.id, params.leadId)),
-      context.queryClient.ensureQueryData(leadActivitiesQueryOptions(context.user.id, params.leadId)),
-      context.queryClient.ensureQueryData(leadDocumentsQueryOptions(context.user.id, params.leadId)),
+      context.queryClient.ensureQueryData(
+        leadAgendaItemsQueryOptions(context.user.id, params.leadId),
+      ),
+      context.queryClient.ensureQueryData(
+        leadActivitiesQueryOptions(context.user.id, params.leadId),
+      ),
+      context.queryClient.ensureQueryData(
+        leadDocumentsQueryOptions(context.user.id, params.leadId),
+      ),
       context.queryClient.ensureQueryData(followUpsQueryOptions(context.user.id)),
     ]);
   },
   head: () => ({
     meta: [
       { title: "Ficha do cliente — Meu CRM" },
-      { name: "description", content: "Acompanhe dados, documentação, crédito, agenda e histórico do cliente." },
+      {
+        name: "description",
+        content: "Acompanhe dados, documentação, crédito, agenda e histórico do cliente.",
+      },
       { property: "og:title", content: "Ficha do cliente — Meu CRM" },
-      { property: "og:description", content: "Acompanhe dados, documentação, crédito, agenda e histórico do cliente." },
+      {
+        property: "og:description",
+        content: "Acompanhe dados, documentação, crédito, agenda e histórico do cliente.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -143,11 +155,21 @@ function LeadDetailPage() {
   const [tempoTrabalho, setTempoTrabalho] = useState(lead?.tempo_trabalho ?? "");
   const [possuiFgts, setPossuiFgts] = useState<TriState>(() => toTriState(lead?.possui_fgts));
   const [fgts, setFgts] = useState(() => formatCurrencyBRL(lead?.fgts));
-  const [possuiEntrada, setPossuiEntrada] = useState<TriState>(() => toTriState(lead?.possui_entrada));
-  const [entradaDisponivel, setEntradaDisponivel] = useState(() => formatCurrencyBRL(lead?.entrada_disponivel));
-  const [possuiDependentes, setPossuiDependentes] = useState<TriState>(() => toTriState(lead?.possui_dependentes));
-  const [possuiImovelNome, setPossuiImovelNome] = useState<TriState>(() => toTriState(lead?.possui_imovel_nome));
-  const [interesseMcmv, setInteresseMcmv] = useState<TriState>(() => toTriState(lead?.interesse_mcmv));
+  const [possuiEntrada, setPossuiEntrada] = useState<TriState>(() =>
+    toTriState(lead?.possui_entrada),
+  );
+  const [entradaDisponivel, setEntradaDisponivel] = useState(() =>
+    formatCurrencyBRL(lead?.entrada_disponivel),
+  );
+  const [possuiDependentes, setPossuiDependentes] = useState<TriState>(() =>
+    toTriState(lead?.possui_dependentes),
+  );
+  const [possuiImovelNome, setPossuiImovelNome] = useState<TriState>(() =>
+    toTriState(lead?.possui_imovel_nome),
+  );
+  const [interesseMcmv, setInteresseMcmv] = useState<TriState>(() =>
+    toTriState(lead?.interesse_mcmv),
+  );
 
   // 3. Imóvel desejado
   const [tiposImovel, setTiposImovel] = useState<string[]>(() =>
@@ -160,17 +182,23 @@ function LeadDetailPage() {
   const [valorMaximo, setValorMaximo] = useState(() => formatCurrencyBRL(lead?.valor_maximo));
   const [situacaoImovel, setSituacaoImovel] = useState(lead?.situacao_imovel ?? "");
   const [vagaGaragem, setVagaGaragem] = useState(lead?.vaga_garagem ?? "");
-  const [caracteristicas, setCaracteristicas] = useState<string[]>(lead?.caracteristicas_desejadas ?? []);
+  const [caracteristicas, setCaracteristicas] = useState<string[]>(
+    lead?.caracteristicas_desejadas ?? [],
+  );
   const [empreendimentosApresentados, setEmpreendimentosApresentados] = useState<string[]>(
     lead?.empreendimentos_apresentados ?? [],
   );
 
   // 4. Negociação
   const [status, setStatus] = useState<LeadStatus>(lead?.status ?? "Novo cliente");
-  const [valorOportunidade, setValorOportunidade] = useState(() => formatCurrencyBRL(lead?.valor_oportunidade));
+  const [valorOportunidade, setValorOportunidade] = useState(() =>
+    formatCurrencyBRL(lead?.valor_oportunidade),
+  );
   const [empreendimento, setEmpreendimento] = useState(lead?.empreendimento ?? "");
   const [valorImovel, setValorImovel] = useState(() => formatCurrencyBRL(lead?.valor_imovel));
-  const [entradaEstimada, setEntradaEstimada] = useState(() => formatCurrencyBRL(lead?.entrada_estimada));
+  const [entradaEstimada, setEntradaEstimada] = useState(() =>
+    formatCurrencyBRL(lead?.entrada_estimada),
+  );
   const [valorFinanciadoEstimado, setValorFinanciadoEstimado] = useState(() =>
     formatCurrencyBRL(lead?.valor_financiado_estimado),
   );
@@ -183,7 +211,9 @@ function LeadDetailPage() {
   const [lembrete, setLembrete] = useState(lead?.lembrete ?? "");
 
   // 6. Crédito
-  const [creditoStatus, setCreditoStatus] = useState<CreditStatus>(lead?.credito_status ?? "Não iniciada");
+  const [creditoStatus, setCreditoStatus] = useState<CreditStatus>(
+    lead?.credito_status ?? "Não iniciada",
+  );
   const [creditoBanco, setCreditoBanco] = useState(lead?.credito_banco ?? "");
   const [creditoDataEnvio, setCreditoDataEnvio] = useState(lead?.credito_data_envio ?? "");
   const [creditoPendencia, setCreditoPendencia] = useState(lead?.credito_pendencia ?? "");
@@ -268,6 +298,8 @@ function LeadDetailPage() {
         queryClient.invalidateQueries({ queryKey: ["lead-follow-ups", user.id] }),
         queryClient.invalidateQueries({ queryKey: ["lead-follow-up-logs", user.id] }),
         queryClient.invalidateQueries({ queryKey: ["lead_activities", user.id, leadId] }),
+        // Concluir o contato atualiza o lead: recarrega o funil para ele subir ao topo.
+        queryClient.invalidateQueries({ queryKey: ["leads", user.id] }),
       ]);
       setFollowUpCompleteOpen(false);
       toast.success("Contato concluído e próximo lembrete programado!");
@@ -304,7 +336,10 @@ function LeadDetailPage() {
     return (
       <div className="mx-auto max-w-2xl px-4 py-12 text-center">
         <p className="text-base font-semibold text-foreground">Cliente não encontrado.</p>
-        <Link to="/" className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground">
+        <Link
+          to="/"
+          className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground"
+        >
           Voltar para o CRM
         </Link>
       </div>
@@ -589,7 +624,10 @@ function LeadDetailPage() {
         </nav>
 
         {error && (
-          <p role="alert" className="rounded-xl bg-overdue-bg px-4 py-3 text-sm font-medium text-destructive">
+          <p
+            role="alert"
+            className="rounded-xl bg-overdue-bg px-4 py-3 text-sm font-medium text-destructive"
+          >
             {error}
           </p>
         )}
