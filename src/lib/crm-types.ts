@@ -286,7 +286,10 @@ export const leadUpdateSchema = leadCreateSchema
       .string()
       .trim()
       .max(255, "E-mail muito longo.")
-      .refine((v) => v === "" || z.string().email().safeParse(v).success, "Informe um e-mail válido.")
+      .refine(
+        (v) => v === "" || z.string().email().safeParse(v).success,
+        "Informe um e-mail válido.",
+      )
       .nullable()
       .optional(),
     profissao: z.string().trim().max(120, "Profissão muito longa.").nullable().optional(),
@@ -298,7 +301,12 @@ export const leadUpdateSchema = leadCreateSchema
     tipo_renda: z.string().trim().max(80).nullable().optional(),
     tempo_trabalho: z.string().trim().max(80).nullable().optional(),
     possui_fgts: z.boolean().nullable().optional(),
-    entrada_disponivel: z.number().min(0, "Valor inválido.").max(999_999_999.99).nullable().optional(),
+    entrada_disponivel: z
+      .number()
+      .min(0, "Valor inválido.")
+      .max(999_999_999.99)
+      .nullable()
+      .optional(),
     possui_entrada: z.boolean().nullable().optional(),
     fgts: z.number().min(0, "Valor inválido.").max(999_999_999.99).nullable().optional(),
     possui_dependentes: z.boolean().nullable().optional(),
@@ -328,7 +336,12 @@ export const leadUpdateSchema = leadCreateSchema
       .nullable()
       .optional(),
     valor_imovel: z.number().min(0, "Valor inválido.").max(999_999_999.99).nullable().optional(),
-    entrada_estimada: z.number().min(0, "Valor inválido.").max(999_999_999.99).nullable().optional(),
+    entrada_estimada: z
+      .number()
+      .min(0, "Valor inválido.")
+      .max(999_999_999.99)
+      .nullable()
+      .optional(),
     valor_financiado_estimado: z
       .number()
       .min(0, "Valor inválido.")
@@ -426,7 +439,8 @@ export function formatPhoneBR(phone: string): string {
   if (!trimmed) return "";
   const digits = trimmed.replace(/\D/g, "");
   const hasCountryCode =
-    trimmed.startsWith("+55") || (digits.startsWith("55") && (digits.length === 12 || digits.length === 13));
+    trimmed.startsWith("+55") ||
+    (digits.startsWith("55") && (digits.length === 12 || digits.length === 13));
   const local = hasCountryCode && digits.startsWith("55") ? digits.slice(2) : digits;
   const prefix = hasCountryCode ? "+55 " : "";
 
@@ -457,12 +471,108 @@ export const leadNoteCreateSchema = z.object({
 /**
  * Normaliza o telefone brasileiro para link do WhatsApp:
  * remove caracteres não numéricos e adiciona prefixo 55 se faltar.
+ * Quando `text` é informado, ele vai codificado no parâmetro `?text=`,
+ * então o WhatsApp abre já com a mensagem preenchida.
  */
-export function buildWhatsAppUrl(phone: string): string {
+export function buildWhatsAppUrl(phone: string, text?: string): string {
   const digits = phone.replace(/\D/g, "");
   if (!digits) return "https://wa.me/";
   const normalized = digits.startsWith("55") && digits.length >= 12 ? digits : `55${digits}`;
-  return `https://wa.me/${normalized}`;
+  const base = `https://wa.me/${normalized}`;
+  const trimmed = text?.trim();
+  if (!trimmed) return base;
+  return `${base}?text=${encodeURIComponent(trimmed)}`;
+}
+
+export type WhatsAppScriptKey = "primeiro-contato" | "retomada" | "documentos" | "simulacao";
+
+export interface WhatsAppScriptContext {
+  nome: string;
+  empreendimento?: string | null;
+  valor?: number | null;
+}
+
+export const WHATSAPP_SCRIPTS: {
+  key: WhatsAppScriptKey;
+  label: string;
+  description: string;
+}[] = [
+  {
+    key: "primeiro-contato",
+    label: "1º contato",
+    description: "Primeiro contato com lead de lista fria",
+  },
+  { key: "retomada", label: "Retomada", description: "Retomar lead que parou de responder" },
+  {
+    key: "documentos",
+    label: "Pedir documentos",
+    description: "Pedir documentos para a simulação do financiamento",
+  },
+  {
+    key: "simulacao",
+    label: "Enviar simulação",
+    description: "Convidar para a visita e deixar a simulação pronta",
+  },
+];
+
+function firstName(nome: string): string {
+  return nome.trim().split(/\s+/)[0] ?? "";
+}
+
+/**
+ * Monta o texto de um modelo do script de vendas, substituindo as
+ * variáveis {nome}, {empreendimento} e {valor} quando disponíveis.
+ * O primeiro nome do lead é usado no lugar de [nome] do script.
+ */
+export function buildWhatsAppScript(
+  key: WhatsAppScriptKey,
+  context: WhatsAppScriptContext,
+): string {
+  const nome = firstName(context.nome) || "você";
+  const empreendimento = context.empreendimento?.trim();
+  const valor = formatCurrencyBRL(context.valor ?? null);
+
+  switch (key) {
+    case "primeiro-contato":
+      return (
+        `Oi, ${nome}! Aqui é o Felipe, corretor de imóveis em Fortaleza. ` +
+        `Você deixou contato na imobiliária buscando um imóvel${
+          empreendimento ? ` no ${empreendimento}` : ""
+        } — ainda está procurando? Me conta: é para morar ou investir, e qual faixa de valor você está buscando?`
+      );
+    case "retomada":
+      return `Oi, ${nome}! Conseguiu olhar as opções que te mandei? A que mais te chamou atenção foi a primeira ou a segunda?`;
+    case "documentos":
+      return (
+        `Para eu te passar a parcela exata e ver se você tem direito ao subsídio do Minha Casa Minha Vida, ` +
+        `preciso fazer a simulação com os seus dados. Me manda só esses 3 primeiro: RG ou CNH, ` +
+        `comprovante de renda e comprovante de residência. É só para a simulação, não é compromisso de compra.`
+      );
+    case "simulacao": {
+      const detalhe =
+        empreendimento && valor
+          ? ` do ${empreendimento} (${valor})`
+          : empreendimento
+            ? ` do ${empreendimento}`
+            : valor
+              ? ` (${valor})`
+              : "";
+      return (
+        `Oi, ${nome}! Que tal a gente marcar uma visita na imobiliária para ver o imóvel${detalhe}? ` +
+        `Te mostro o imóvel e já deixo a simulação de financiamento pronta, para você decidir com os números na mão. ` +
+        `Qual dia fica melhor para você?`
+      );
+    }
+  }
+}
+
+/** Gera o link do WhatsApp já com o texto do modelo do script preenchido. */
+export function buildWhatsAppScriptUrl(
+  phone: string,
+  key: WhatsAppScriptKey,
+  context: WhatsAppScriptContext,
+): string {
+  return buildWhatsAppUrl(phone, buildWhatsAppScript(key, context));
 }
 
 export function buildTelUrl(phone: string): string {

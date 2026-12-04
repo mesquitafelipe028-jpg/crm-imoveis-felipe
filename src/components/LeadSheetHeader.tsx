@@ -15,11 +15,13 @@ import { formatTimeBR } from "@/lib/crm-agenda";
 import { formatFrequencyLabel, type LeadFollowUp } from "@/lib/crm-followups";
 import {
   buildTelUrl,
+  buildWhatsAppScriptUrl,
   buildWhatsAppUrl,
   formatDateBR,
   formatDateTimeBR,
   formatPhoneBR,
   isOverdueDate,
+  WHATSAPP_SCRIPTS,
   type Lead,
   type LeadDocumentSummary,
 } from "@/lib/crm-types";
@@ -42,6 +44,12 @@ export function LeadSheetHeader({
   onCompleteFollowUp,
 }: LeadSheetHeaderProps) {
   const overdue = isOverdueDate(lead.proximo_contato);
+  const scriptValor = lead.valor_oportunidade ?? lead.valor_imovel ?? lead.valor_maximo ?? null;
+  const scriptContext = {
+    nome: lead.nome,
+    empreendimento: lead.empreendimento,
+    valor: scriptValor,
+  };
   const creditApproved = lead.credito_status === "Aprovada";
   const creditPending =
     lead.credito_status === "Pendente" ||
@@ -54,16 +62,12 @@ export function LeadSheetHeader({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="truncate text-xl font-bold text-foreground sm:text-2xl">
-              {lead.nome}
-            </h1>
+            <h1 className="truncate text-xl font-bold text-foreground sm:text-2xl">{lead.nome}</h1>
             <StageBadge status={lead.status} />
           </div>
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-            <span className="font-medium text-foreground">
-              {formatPhoneBR(lead.telefone)}
-            </span>
+            <span className="font-medium text-foreground">{formatPhoneBR(lead.telefone)}</span>
             <span>Origem: {lead.origem}</span>
             <span>Cadastro: {formatDateTimeBR(lead.created_at)}</span>
           </div>
@@ -171,6 +175,27 @@ export function LeadSheetHeader({
             <CalendarPlus className="mr-1.5 size-4 text-gold" />
             Agendar
           </Button>
+        </div>
+      </div>
+
+      <div className="mt-4 border-t border-border pt-4">
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          Script no WhatsApp
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {WHATSAPP_SCRIPTS.map((script) => (
+            <a
+              key={script.key}
+              href={buildWhatsAppScriptUrl(lead.telefone, script.key, scriptContext)}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={script.description}
+              className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs font-semibold text-foreground hover:bg-muted"
+            >
+              <MessageCircle className="size-3.5" />
+              {script.label}
+            </a>
+          ))}
         </div>
       </div>
     </section>

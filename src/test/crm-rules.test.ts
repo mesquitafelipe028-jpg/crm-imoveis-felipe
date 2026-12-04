@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildWhatsAppScript,
+  buildWhatsAppScriptUrl,
   buildWhatsAppUrl,
   classifyFollowUps,
   computeSnoozeDate,
@@ -20,15 +22,12 @@ import {
   migrateLegacyLeadStatus,
   parseCurrencyBRL,
   summarizeLeadDocuments,
+  WHATSAPP_SCRIPTS,
   LEAD_DOCUMENT_ITEMS,
   type Lead,
   type LeadDocument,
 } from "@/lib/crm-types";
-import {
-  buildLeadsCsv,
-  getLeadsCsvFilename,
-  sanitizeCsvCell,
-} from "@/lib/crm-csv";
+import { buildLeadsCsv, getLeadsCsvFilename, sanitizeCsvCell } from "@/lib/crm-csv";
 
 function makeLead(overrides: Partial<Lead>): Lead {
   return {
@@ -92,7 +91,12 @@ function makeLead(overrides: Partial<Lead>): Lead {
 
 describe("Regras do CRM", () => {
   it("limita a observação do funil a 200 caracteres e permite limpar", () => {
-    const input = { nome: "Ana", telefone: "85999990000", origem: "WhatsApp", status: "Novo cliente" };
+    const input = {
+      nome: "Ana",
+      telefone: "85999990000",
+      origem: "WhatsApp",
+      status: "Novo cliente",
+    };
     expect(leadUpdateSchema.safeParse({ ...input, lembrete: "a".repeat(200) }).success).toBe(true);
     expect(leadUpdateSchema.safeParse({ ...input, lembrete: "a".repeat(201) }).success).toBe(false);
     expect(leadUpdateSchema.safeParse({ ...input, lembrete: "" }).success).toBe(true);
@@ -101,6 +105,52 @@ describe("Regras do CRM", () => {
   it("normaliza telefone brasileiro para link wa.me adicionando 55 quando falta", () => {
     expect(buildWhatsAppUrl("(11) 98765-4321")).toBe("https://wa.me/5511987654321");
     expect(buildWhatsAppUrl("+55 21 99999-0000")).toBe("https://wa.me/5521999990000");
+  });
+
+  it("anexa o texto codificado ao link do WhatsApp e mantém o link vazio sem texto", () => {
+    expect(buildWhatsAppUrl("85999990000", "Oi, Ana!")).toBe(
+      "https://wa.me/5585999990000?text=Oi%2C%20Ana!",
+    );
+    expect(buildWhatsAppUrl("85999990000", "   ")).toBe("https://wa.me/5585999990000");
+    expect(buildWhatsAppUrl("85999990000")).toBe("https://wa.me/5585999990000");
+  });
+
+  it("monta os modelos do script de vendas com nome, empreendimento e valor", () => {
+    expect(WHATSAPP_SCRIPTS.map((s) => s.key)).toEqual([
+      "primeiro-contato",
+      "retomada",
+      "documentos",
+      "simulacao",
+    ]);
+
+    const primeiro = buildWhatsAppScript("primeiro-contato", {
+      nome: "Ana Paula",
+      empreendimento: "Residencial Jardins",
+    });
+    expect(primeiro).toContain("Oi, Ana!");
+    expect(primeiro).toContain("no Residencial Jardins");
+    expect(primeiro).toContain("é para morar ou investir");
+
+    expect(buildWhatsAppScript("retomada", { nome: "Carlos Andrade" })).toContain(
+      "Oi, Carlos! Conseguiu olhar as opções que te mandei?",
+    );
+
+    expect(buildWhatsAppScript("documentos", { nome: "Maria" })).toContain("Minha Casa Minha Vida");
+
+    const simulacao = buildWhatsAppScript("simulacao", {
+      nome: "João",
+      empreendimento: "Residencial Jardins",
+      valor: 290000,
+    });
+    expect(simulacao).toContain("do Residencial Jardins (R$ 290.000,00)");
+    expect(simulacao).toContain("simulação de financiamento pronta");
+
+    const url = buildWhatsAppScriptUrl("85999990000", "retomada", { nome: "Ana" });
+    expect(url).toBe(
+      `https://wa.me/5585999990000?text=${encodeURIComponent(
+        "Oi, Ana! Conseguiu olhar as opções que te mandei? A que mais te chamou atenção foi a primeira ou a segunda?",
+      )}`,
+    );
   });
 
   it("identifica data de próximo contato atrasada e hoje em America/Fortaleza", () => {
