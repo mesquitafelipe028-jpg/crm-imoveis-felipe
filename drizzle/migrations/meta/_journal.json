@@ -1,0 +1,90 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796065333691,
+      "tag": "0000_create_private_leads",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796065583471,
+      "tag": "0001_delete_leads_with_account",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796069702093,
+      "tag": "0002_create_lead_notes",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796085257683,
+      "tag": "0003_etapa_2a_leads_stages_and_credit",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796086874703,
+      "tag": "0004_phase1a_client_profile_and_revoke_anon",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796088238323,
+      "tag": "0005_add_agenda_and_lead_activities",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796088860434,
+      "tag": "0006_update_funnel_stages_10_steps",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796091754695,
+      "tag": "0007_create_broker_profiles",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796092916336,
+      "tag": "0008_reformulate_lead_sheet_and_documents",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796095311402,
+      "tag": "0009_create_lead_follow_ups",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796095327372,
+      "tag": "0010_index_lead_follow_up_logs_follow_up_id",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796300424188,
+      "tag": "0011_add_lead_lembrete",
+      "breakpoints": true
+    }
+  ]
+}
