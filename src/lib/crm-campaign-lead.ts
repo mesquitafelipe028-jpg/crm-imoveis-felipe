@@ -5,8 +5,8 @@ import { getDateStringInFortaleza, type LeadStatus } from "./crm-types";
  *
  * Este módulo é puro de propósito: parsing do payload, normalização e a
  * regra de dedupe/status recebem um repositório injetado, para serem
- * testáveis sem banco. A parte que fala com o Supabase (service role) fica
- * em crm-campaign-lead.server.ts e nunca vai para o bundle do navegador.
+ * testáveis sem banco. A parte que fala com o banco roda na rota server
+ * /api/public/campanha-leads do Lovable, que espelha esta lógica.
  */
 
 export interface CampaignLeadData {

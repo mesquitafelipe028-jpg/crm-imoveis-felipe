@@ -7,7 +7,7 @@ import {
   type CampaignLeadRepository,
   type ExistingCampaignLead,
 } from "@/lib/crm-campaign-lead";
-import { handleCampaignLeadRequest } from "@/lib/crm-campaign-lead.server";
+import { handleCampaignLeadRequest, resolveCampaignOwnerId } from "@/lib/campanha-leads.server";
 
 const OWNER = "owner-1";
 const NOW = new Date("2026-12-07T18:00:00Z"); // 07/12/2026 em Fortaleza
@@ -225,7 +225,7 @@ describe("webhook de campanha (segredo e configuração)", () => {
   };
 
   function request(headers: Record<string, string> = {}) {
-    return new Request("https://crm.exemplo/api/leads/campanha", {
+    return new Request("https://crmimoveisfelipe.lovable.app/api/public/campanha-leads", {
       method: "POST",
       headers: { "content-type": "application/json", ...headers },
       body: JSON.stringify(basePayload),
@@ -260,5 +260,44 @@ describe("webhook de campanha (segredo e configuração)", () => {
     );
     expect(response.status).toBe(201);
     expect(inserted).toHaveLength(1);
+  });
+
+  it("resolve o dono pelo único usuário de Auth quando não há secret de dono", async () => {
+    const fetchFn = vi.fn(async () =>
+      Response.json({ users: [{ id: "dono-unico", email: "dono@exemplo.com" }] }),
+    );
+    await expect(
+      resolveCampaignOwnerId(
+        { supabaseUrl: env.supabaseUrl, supabaseServiceRoleKey: env.supabaseServiceRoleKey },
+        fetchFn as typeof fetch,
+      ),
+    ).resolves.toBe("dono-unico");
+  });
+
+  it("com vários usuários e sem secret de dono, não resolve (fail-closed)", async () => {
+    const fetchFn = vi.fn(async () =>
+      Response.json({
+        users: [
+          { id: "u1", email: "a@exemplo.com" },
+          { id: "u2", email: "b@exemplo.com" },
+        ],
+      }),
+    );
+    await expect(
+      resolveCampaignOwnerId(
+        { supabaseUrl: env.supabaseUrl, supabaseServiceRoleKey: env.supabaseServiceRoleKey },
+        fetchFn as typeof fetch,
+      ),
+    ).resolves.toBeNull();
+    await expect(
+      resolveCampaignOwnerId(
+        {
+          supabaseUrl: env.supabaseUrl,
+          supabaseServiceRoleKey: env.supabaseServiceRoleKey,
+          ownerEmail: "B@exemplo.com",
+        },
+        fetchFn as typeof fetch,
+      ),
+    ).resolves.toBe("u2");
   });
 });
