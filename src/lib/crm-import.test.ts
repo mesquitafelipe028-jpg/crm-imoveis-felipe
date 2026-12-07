@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildExistingPhoneSet,
   buildImportPreviewRows,
+  extractContactsFromPdfText,
   isValidBrazilianPhone,
   normalizePhoneKey,
   revalidatePreviewRow,
@@ -70,5 +71,65 @@ describe("crm-import", () => {
     const invalid = revalidatePreviewRow({ ...row, telefone: "123" }, existingKeys);
     expect(invalid.isPhoneValid).toBe(false);
     expect(invalid.selected).toBe(false);
+  });
+
+  it("extrai contatos de tabela nome|telefone|empreendimento", () => {
+    const text = [
+      "Nome | Telefone | Empreendimento",
+      "Maria Silva | (85) 98140-3048 | Residencial Sol",
+      "João Souza | 85 99999-1111 | Parque Verde",
+    ].join("\n");
+    expect(extractContactsFromPdfText(text)).toEqual([
+      { nome: "Maria Silva", telefone: "(85) 98140-3048", empreendimento: "Residencial Sol" },
+      { nome: "João Souza", telefone: "85 99999-1111", empreendimento: "Parque Verde" },
+    ]);
+  });
+
+  it("extrai formatos variados de telefone brasileiro", () => {
+    const text = [
+      "Ana Lima +55 85 98140-3048",
+      "Bruno Reis 85988887777",
+      "Carla Dias (85) 3240-3048",
+      "Diego Melo 85 97777-6666",
+    ].join("\n");
+    const contacts = extractContactsFromPdfText(text);
+    expect(contacts.map((c) => c.nome)).toEqual([
+      "Ana Lima",
+      "Bruno Reis",
+      "Carla Dias",
+      "Diego Melo",
+    ]);
+    expect(contacts.map((c) => normalizePhoneKey(c.telefone))).toEqual([
+      "5585981403048",
+      "5585988887777",
+      "558532403048",
+      "5585977776666",
+    ]);
+  });
+
+  it("ignora cabeçalho, linha sem telefone e duplicados", () => {
+    const text = [
+      "Lista de clientes",
+      "Nome Telefone Empreendimento",
+      "Sem telefone nesta linha",
+      "Maria Silva | (85) 98140-3048 | Residencial Sol",
+      "Maria Repetida | +55 85 98140-3048 | Outro",
+      "Página 1 de 2",
+    ].join("\n");
+    expect(extractContactsFromPdfText(text)).toEqual([
+      { nome: "Maria Silva", telefone: "(85) 98140-3048", empreendimento: "Residencial Sol" },
+    ]);
+  });
+
+  it("usa cabeçalho claro de empreendimento e nome depois do telefone", () => {
+    const text = [
+      "Empreendimento: Residencial Sol",
+      "(85) 98140-3048 - Maria Silva",
+      "1. João Souza - 85 99999-1111",
+    ].join("\n");
+    expect(extractContactsFromPdfText(text)).toEqual([
+      { nome: "Maria Silva", telefone: "(85) 98140-3048", empreendimento: "Residencial Sol" },
+      { nome: "João Souza", telefone: "85 99999-1111", empreendimento: "Residencial Sol" },
+    ]);
   });
 });

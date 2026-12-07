@@ -83,9 +83,10 @@ export function ImportListModal({
     }
 
     const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
-    const isImage = file.type.startsWith("image/");
-    if (!isPdf && !isImage) {
-      setErrorMessage("Envie um arquivo PDF ou uma foto (JPG, PNG ou WebP).");
+    if (!isPdf) {
+      setErrorMessage(
+        "Foto/print não é suportado nesta versão sem IA. Envie um PDF com texto selecionável (não pode ser foto ou scan da lista).",
+      );
       return;
     }
 
@@ -93,7 +94,7 @@ export function ImportListModal({
     setFileName(file.name);
     try {
       const dataUrl = await readFileAsDataUrl(file);
-      const mimeType = file.type || (isPdf ? "application/pdf" : "image/jpeg");
+      const mimeType = file.type || "application/pdf";
       const result = await extractFn({
         data: { fileName: file.name, mimeType, dataUrl },
       });
@@ -154,7 +155,7 @@ export function ImportListModal({
               Importar lista fria
             </h2>
             <p className="text-xs text-muted-foreground">
-              Envie um PDF ou foto para cadastrar clientes na etapa Lista.
+              Envie um PDF com texto para cadastrar clientes na etapa Lista.
             </p>
           </div>
           <Button
@@ -173,10 +174,10 @@ export function ImportListModal({
           <input
             ref={fileInputRef}
             type="file"
-            accept="application/pdf,image/*"
+            accept="application/pdf"
             onChange={handleFileChange}
             className="sr-only"
-            aria-label="Selecionar arquivo PDF ou foto"
+            aria-label="Selecionar arquivo PDF"
           />
 
           {rows.length === 0 ? (
@@ -195,10 +196,10 @@ export function ImportListModal({
                     <FileUp className="size-6" />
                   </div>
                   <p className="text-sm font-semibold text-foreground">
-                    Escolha um PDF ou foto da lista
+                    Escolha um PDF da lista
                   </p>
                   <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-                    Aceita PDF (várias páginas) ou foto da câmera/galeria até 10 MB. O arquivo não fica salvo.
+                    Aceita PDF com texto selecionável (várias páginas) até 10 MB. Foto/print não é suportado. O arquivo não fica salvo.
                   </p>
                   <Button
                     type="button"

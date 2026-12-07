@@ -1,13 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
+import { extractText, getDocumentProxy } from "unpdf";
 import { z } from "zod";
-import {
-  GatewayError,
-  PaymentRequiredError,
-  RateLimitError,
-  streamResponse,
-} from "@lovable.dev/ai-gateway";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { MAX_IMPORT_FILE_BYTES, type ExtractedContact } from "./crm-import";
+import {
+  MAX_IMPORT_FILE_BYTES,
+  extractContactsFromPdfText,
+  type ExtractedContact,
+} from "./crm-import";
 
 const extractInputSchema = z.object({
   fileName: z.string().trim().min(1).max(200),
@@ -15,21 +14,36 @@ const extractInputSchema = z.object({
   dataUrl: z.string().min(30),
 });
 
-const extractedResponseSchema = z.object({
-  contacts: z.array(
-    z.object({
-      nome: z.string(),
-      telefone: z.string(),
-      empreendimento: z.string().nullable(),
-    }),
-  ),
-});
-
 export type ExtractColdListResult =
   | { ok: true; contacts: ExtractedContact[] }
   | { ok: false; error: string };
 
 const MAX_DATA_URL_LENGTH = Math.ceil(MAX_IMPORT_FILE_BYTES * 1.4) + 256;
+const MAX_PDF_PAGES = 50;
+const PDF_PARSE_TIMEOUT_MS = 30_000;
+
+const IMAGE_NOT_SUPPORTED_ERROR =
+  "Foto/print não é suportado nesta versão sem IA. Envie um PDF com texto selecionável (não pode ser foto ou scan da lista).";
+
+const NO_TEXT_ERROR =
+  "Nenhum contato foi encontrado neste PDF. O PDF precisa ter texto selecionável (não pode ser foto ou scan da lista).";
+
+function decodeDataUrlToBytes(dataUrl: string): Uint8Array | null {
+  const commaIndex = dataUrl.indexOf(",");
+  if (commaIndex < 0) return null;
+  const base64 = dataUrl.slice(commaIndex + 1).replace(/\s/g, "");
+  if (!base64) return null;
+  try {
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes;
+  } catch {
+    return null;
+  }
+}
 
 export const extractColdListFromFile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -39,103 +53,73 @@ export const extractColdListFromFile = createServerFn({ method: "POST" })
       return { ok: false, error: "O arquivo excede o limite de 10 MB." };
     }
 
-    const isPdf = data.mimeType === "application/pdf";
-    const isImage = data.mimeType.startsWith("image/");
-    if (!isPdf && !isImage) {
-      return { ok: false, error: "Envie um arquivo PDF ou uma imagem (JPG, PNG ou WebP)." };
+    if (data.mimeType.startsWith("image/")) {
+      return { ok: false, error: IMAGE_NOT_SUPPORTED_ERROR };
+    }
+    if (data.mimeType !== "application/pdf") {
+      return {
+        ok: false,
+        error: "Envie um PDF com texto selecionável (não pode ser foto ou scan da lista).",
+      };
     }
 
-    const filePart = isPdf
-      ? {
-          type: "input_file" as const,
-          filename: data.fileName,
-          file_data: data.dataUrl,
-        }
-      : {
-          type: "input_image" as const,
-          image_url: data.dataUrl,
-          detail: "high" as const,
-        };
+    const bytes = decodeDataUrlToBytes(data.dataUrl);
+    if (!bytes || bytes.length === 0) {
+      return { ok: false, error: "Não foi possível ler o arquivo. Envie um PDF válido." };
+    }
+    if (bytes.length > MAX_IMPORT_FILE_BYTES) {
+      return { ok: false, error: "O arquivo excede o limite de 10 MB." };
+    }
 
     try {
-      const stream = await streamResponse({
-        model: "openai/gpt-6-astra",
-        instructions:
-          "Você extrai contatos de listas frias do mercado imobiliário brasileiro a partir de PDFs ou fotos. Retorne todos os clientes encontrados com nome, telefone (mantendo DDD se existir) e empreendimento (quando mencionado na linha ou cabeçalho da lista; caso contrário null). Ignore cabeçalhos de tabela, rodapés e números que não sejam telefones de clientes. Não invente dados.",
-        input: [
-          {
-            role: "user",
-            content: [
-              filePart,
-              {
-                type: "input_text",
-                text: "Extraia todos os contatos desta lista (nome, telefone e empreendimento se houver).",
-              },
-            ],
-          },
-        ],
-        text: {
-          format: {
-            type: "json_schema",
-            name: "cold_list_contacts",
-            strict: true,
-            schema: {
-              type: "object",
-              additionalProperties: false,
-              required: ["contacts"],
-              properties: {
-                contacts: {
-                  type: "array",
-                  items: {
-                    type: "object",
-                    additionalProperties: false,
-                    required: ["nome", "telefone", "empreendimento"],
-                    properties: {
-                      nome: { type: "string" },
-                      telefone: { type: "string" },
-                      empreendimento: { type: ["string", "null"] },
-                    },
-                  },
-                },
-              },
-            },
-          },
-        },
+      const extractPromise = (async (): Promise<string> => {
+        const pdf = await getDocumentProxy(bytes);
+        if (pdf.numPages > MAX_PDF_PAGES) {
+          throw new Error("PDF_TOO_MANY_PAGES");
+        }
+        const { text } = await extractText(pdf, { mergePages: true });
+        return Array.isArray(text) ? text.join("\n") : text;
+      })();
+
+      let timeoutId: ReturnType<typeof setTimeout> | undefined;
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error("PDF_PARSE_TIMEOUT")), PDF_PARSE_TIMEOUT_MS);
       });
 
-      let outputText = "";
-      for await (const event of stream) {
-        if (event.type === "response.output_text.delta" && typeof event.delta === "string") {
-          outputText += event.delta;
-        }
+      let text: string;
+      try {
+        text = await Promise.race([extractPromise, timeoutPromise]);
+      } finally {
+        if (timeoutId) clearTimeout(timeoutId);
       }
 
-      if (!outputText.trim()) {
-        return { ok: false, error: "Não foi possível ler os contatos deste arquivo." };
+      if (!text.trim()) {
+        return { ok: false, error: NO_TEXT_ERROR };
       }
 
-      const parsed = extractedResponseSchema.safeParse(JSON.parse(outputText));
-      if (!parsed.success) {
-        return { ok: false, error: "A leitura retornou um formato inesperado. Tente outro arquivo." };
+      const contacts = extractContactsFromPdfText(text);
+      if (contacts.length === 0) {
+        return { ok: false, error: NO_TEXT_ERROR };
       }
 
-      if (parsed.data.contacts.length === 0) {
-        return { ok: false, error: "Nenhum contato foi encontrado neste arquivo." };
-      }
-
-      return { ok: true, contacts: parsed.data.contacts };
+      return { ok: true, contacts };
     } catch (err) {
-      if (err instanceof PaymentRequiredError) {
-        return { ok: false, error: "Créditos de IA esgotados. Adicione créditos para importar listas." };
+      if (err instanceof Error && err.message === "PDF_TOO_MANY_PAGES") {
+        return {
+          ok: false,
+          error: `Este PDF tem mais de ${MAX_PDF_PAGES} páginas. Envie uma lista menor.`,
+        };
       }
-      if (err instanceof RateLimitError) {
-        return { ok: false, error: "Muitas solicitações no momento. Aguarde alguns segundos e tente novamente." };
+      if (err instanceof Error && err.message === "PDF_PARSE_TIMEOUT") {
+        return {
+          ok: false,
+          error: "A leitura do PDF demorou demais. Envie um PDF menor e tente novamente.",
+        };
       }
-      if (err instanceof GatewayError) {
-        console.error("[extractColdListFromFile] GatewayError:", err.code, err.httpStatus, err.message);
-        return { ok: false, error: "Não foi possível processar o arquivo agora. Tente novamente." };
-      }
-      console.error("[extractColdListFromFile] Unexpected error:", err);
-      return { ok: false, error: "Erro ao ler o arquivo. Verifique se o PDF ou foto está legível." };
+      console.error("[extractColdListFromFile] PDF parse error:", err);
+      return {
+        ok: false,
+        error: "Não foi possível ler este PDF. Envie um PDF com texto selecionável, não foto ou scan.",
+      };
     }
   });
