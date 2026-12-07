@@ -3,6 +3,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
+  AlertCircle,
   ArrowRightLeft,
   Building2,
   Calendar,
@@ -17,14 +18,14 @@ import {
   STAGE_COLOR_VAR,
   buildWhatsAppUrl,
   formatCurrencyBRL,
-  formatDateBR,
-  formatLastContactLabel,
+  formatLeadEntryLabel,
   formatPhoneBR,
+  formatReturnDateLabel,
   getInitials,
+  isActiveLeadStatus,
   isCreditVisibleForStatus,
-  isOverdueDate,
-  isTodayDate,
   type CreditStatus,
+  type ReturnDateTone,
   type Lead,
   type LeadStatus,
 } from "@/lib/crm-types";
@@ -56,15 +57,19 @@ const CREDIT_BADGE_CLASS: Record<CreditStatus, string> = {
 interface LeadCardProps {
   lead: Lead;
   isDraggingOverlay?: boolean;
-  lastNoteAt?: string | undefined;
   onMoveLead?: (lead: Lead, nextStatus: LeadStatus) => void;
   onDeleteLead?: (lead: Lead) => void;
 }
 
+const RETURN_BADGE_CLASS: Record<ReturnDateTone, string> = {
+  overdue: "bg-overdue-bg font-semibold text-destructive",
+  today: "bg-secondary font-semibold text-secondary-foreground",
+  future: "bg-muted font-medium text-muted-foreground",
+};
+
 export function LeadCard({
   lead,
   isDraggingOverlay = false,
-  lastNoteAt,
   onMoveLead,
   onDeleteLead,
 }: LeadCardProps) {
@@ -81,10 +86,10 @@ export function LeadCard({
     borderLeftColor: stageColor,
   };
 
-  const overdue = isOverdueDate(lead.proximo_contato);
-  const isToday = isTodayDate(lead.proximo_contato);
+  const returnLabel = formatReturnDateLabel(lead.proximo_contato);
+  const showNoReturn = !returnLabel && isActiveLeadStatus(lead.status);
+  const entryLabel = formatLeadEntryLabel(lead.created_at, lead.origem);
   const whatsappUrl = buildWhatsAppUrl(lead.telefone);
-  const lastContactLabel = lastNoteAt ? formatLastContactLabel(lastNoteAt) : "";
   const showCredit = isCreditVisibleForStatus(lead.status);
   const formattedValue = formatCurrencyBRL(lead.valor_oportunidade);
   const formattedPhone = formatPhoneBR(lead.telefone);
@@ -148,37 +153,42 @@ export function LeadCard({
         </div>
       )}
 
-      <div className="mt-2 flex flex-wrap items-center gap-1.5">
-        {showCredit && (
-          <span
-            className={`rounded-md px-2 py-0.5 text-xs font-semibold ${CREDIT_BADGE_CLASS[lead.credito_status]}`}
-          >
-            Crédito: {lead.credito_status}
-          </span>
-        )}
+      {(showCredit || returnLabel || showNoReturn) && (
+        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+          {showCredit && (
+            <span
+              className={`rounded-md px-2 py-0.5 text-xs font-semibold ${CREDIT_BADGE_CLASS[lead.credito_status]}`}
+            >
+              Crédito: {lead.credito_status}
+            </span>
+          )}
 
-        {overdue && (
-          <span className="rounded-md bg-overdue-bg px-2 py-0.5 text-xs font-semibold text-destructive">
-            Atrasado
-          </span>
-        )}
+          {returnLabel && (
+            <span
+              className={`inline-flex max-w-full items-center gap-1 rounded-md px-2 py-0.5 text-xs leading-tight ${RETURN_BADGE_CLASS[returnLabel.tone]}`}
+            >
+              {returnLabel.tone === "overdue" ? (
+                <AlertCircle className="size-3 shrink-0" aria-hidden="true" />
+              ) : (
+                <Calendar className="size-3 shrink-0" aria-hidden="true" />
+              )}
+              {returnLabel.label}
+            </span>
+          )}
 
-        {isToday && (
-          <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground">
-            Hoje
-          </span>
-        )}
+          {showNoReturn && (
+            <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-dashed border-border px-2 py-0.5 text-xs leading-tight font-medium text-muted-foreground">
+              <Calendar className="size-3 shrink-0" aria-hidden="true" />
+              Sem retorno definido
+            </span>
+          )}
+        </div>
+      )}
 
-        {lead.proximo_contato && !overdue && !isToday && (
-          <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-            <Calendar className="size-3" />
-            {formatDateBR(lead.proximo_contato)}
-          </span>
-        )}
-      </div>
-
-      {lastContactLabel && (
-        <p className="mt-1.5 text-[11px] text-muted-foreground">{lastContactLabel}</p>
+      {entryLabel && (
+        <p className="mt-1.5 truncate text-[11px] text-muted-foreground" title={entryLabel}>
+          {entryLabel}
+        </p>
       )}
 
       <div className="mt-2.5 grid gap-1.5 border-t border-border/70 pt-2">
@@ -248,9 +258,7 @@ export function LeadCard({
             className="w-full max-w-sm rounded-2xl bg-card p-4 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="mb-2.5 text-sm font-bold text-foreground">
-              Mover {lead.nome} para:
-            </p>
+            <p className="mb-2.5 text-sm font-bold text-foreground">Mover {lead.nome} para:</p>
             <div className="grid grid-cols-1 gap-1">
               {LEAD_STATUSES.map((target) => (
                 <button

@@ -6,7 +6,6 @@ import { LeadCard } from "./LeadCard";
 interface KanbanColumnProps {
   status: LeadStatus;
   leads: Lead[];
-  lastNoteByLead?: Record<string, string>;
   onMoveLead: (lead: Lead, nextStatus: LeadStatus) => void;
   onDeleteLead?: (lead: Lead) => void;
   onImportList?: () => void;
@@ -17,7 +16,6 @@ interface KanbanColumnProps {
 export function KanbanColumn({
   status,
   leads,
-  lastNoteByLead,
   onMoveLead,
   onDeleteLead,
   onImportList,
@@ -140,7 +138,6 @@ export function KanbanColumn({
             <LeadCard
               key={lead.id}
               lead={lead}
-              lastNoteAt={lastNoteByLead?.[lead.id]}
               onMoveLead={onMoveLead}
               {...(onDeleteLead ? { onDeleteLead } : {})}
             />

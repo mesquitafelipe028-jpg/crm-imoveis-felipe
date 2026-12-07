@@ -587,7 +587,6 @@ function FunnelPage() {
                     key={status}
                     status={status}
                     leads={filteredLeads.filter((lead) => lead.status === status)}
-                    lastNoteByLead={lastNoteByLead}
                     onMoveLead={requestMoveLead}
                     onDeleteLead={(lead) => setPendingDeleteLead(lead)}
                     collapsed={collapsedStatuses.has(status)}
@@ -600,13 +599,7 @@ function FunnelPage() {
               </div>
 
               <DragOverlay>
-                {activeLead ? (
-                  <LeadCard
-                    lead={activeLead}
-                    isDraggingOverlay
-                    lastNoteAt={lastNoteByLead[activeLead.id]}
-                  />
-                ) : null}
+                {activeLead ? <LeadCard lead={activeLead} isDraggingOverlay /> : null}
               </DragOverlay>
             </DndContext>
           </main>

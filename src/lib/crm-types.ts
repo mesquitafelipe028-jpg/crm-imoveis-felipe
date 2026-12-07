@@ -691,6 +691,74 @@ export function formatDateBR(dateStr: string | null): string {
   return `${match[3]}/${match[2]}/${match[1]}`;
 }
 
+/** Etapas em que o lead ainda exige um próximo retorno definido. */
+export const ACTIVE_LEAD_STATUSES: readonly LeadStatus[] = [
+  "Novo cliente",
+  "1 contato",
+  "Em atendimento",
+  "Em análise",
+  "Aprovado",
+  "Reprovado",
+  "Remarketing",
+];
+
+export function isActiveLeadStatus(status: LeadStatus): boolean {
+  return ACTIVE_LEAD_STATUSES.includes(status);
+}
+
+function formatShortDateBR(ymd: string, todayYmd: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
+  if (!match) return ymd;
+  const [, year, month, day] = match;
+  return year === todayYmd.slice(0, 4) ? `${day}/${month}` : `${day}/${month}/${year}`;
+}
+
+export type ReturnDateTone = "overdue" | "today" | "future";
+
+export interface ReturnDateLabel {
+  label: string;
+  tone: ReturnDateTone;
+}
+
+/**
+ * Rótulo do selo de retorno do card do funil: sempre nomeado ("Retorno: …")
+ * para não confundir com a data de entrada, e com a data visível também
+ * quando está atrasado.
+ */
+export function formatReturnDateLabel(
+  dateStr: string | null,
+  todayRef?: Date,
+): ReturnDateLabel | null {
+  if (!dateStr) return null;
+  const todayYmd = getDateStringInFortaleza(todayRef);
+  const diff = diffDaysYmd(todayYmd, dateStr);
+  if (diff === null) return { label: `Retorno: ${dateStr}`, tone: "future" };
+  if (diff < 0) {
+    const days = Math.abs(diff);
+    return {
+      label: `Atrasado há ${days} ${days === 1 ? "dia" : "dias"} • era ${formatShortDateBR(dateStr, todayYmd)}`,
+      tone: "overdue",
+    };
+  }
+  if (diff === 0) return { label: "Retorno: hoje", tone: "today" };
+  if (diff === 1) return { label: "Retorno: amanhã", tone: "future" };
+  return { label: `Retorno: ${formatShortDateBR(dateStr, todayYmd)}`, tone: "future" };
+}
+
+/**
+ * Linha discreta do card: "Entrou DD/MM • origem". O created_at (ISO/UTC)
+ * é convertido para America/Fortaleza antes de extrair o dia.
+ */
+export function formatLeadEntryLabel(createdAt: string, origem: string, todayRef?: Date): string {
+  const created = new Date(createdAt);
+  const origin = origem.trim();
+  if (Number.isNaN(created.getTime())) return origin;
+  const entryYmd = getDateStringInFortaleza(created);
+  const todayYmd = getDateStringInFortaleza(todayRef);
+  const entry = `Entrou ${formatShortDateBR(entryYmd, todayYmd)}`;
+  return origin ? `${entry} • ${origin}` : entry;
+}
+
 export function formatDateTimeBR(isoDate: string): string {
   const date = new Date(isoDate);
   if (Number.isNaN(date.getTime())) return isoDate;
