@@ -13,6 +13,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedLeadsLeadIdRouteImport } from './routes/_authenticated/leads.$leadId'
+import { Route as ApiLeadsCampanhaRouteImport } from './routes/api/leads/campanha'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -34,16 +35,23 @@ const AuthenticatedLeadsLeadIdRoute =
     path: '/leads/$leadId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiLeadsCampanhaRoute = ApiLeadsCampanhaRouteImport.update({
+  id: '/api/leads/campanha',
+  path: '/api/leads/campanha',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/auth': typeof AuthRoute
   '/leads/$leadId': typeof AuthenticatedLeadsLeadIdRoute
+  '/api/leads/campanha': typeof ApiLeadsCampanhaRoute
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/': typeof AuthenticatedIndexRoute
   '/leads/$leadId': typeof AuthenticatedLeadsLeadIdRoute
+  '/api/leads/campanha': typeof ApiLeadsCampanhaRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -51,23 +59,26 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/leads/$leadId': typeof AuthenticatedLeadsLeadIdRoute
+  '/api/leads/campanha': typeof ApiLeadsCampanhaRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/leads/$leadId'
+  fullPaths: '/' | '/auth' | '/leads/$leadId' | '/api/leads/campanha'
   fileRoutesByTo: FileRoutesByTo
-  to: '/auth' | '/' | '/leads/$leadId'
+  to: '/auth' | '/' | '/leads/$leadId' | '/api/leads/campanha'
   id:
     | '__root__'
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/'
     | '/_authenticated/leads/$leadId'
+    | '/api/leads/campanha'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ApiLeadsCampanhaRoute: typeof ApiLeadsCampanhaRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -100,6 +111,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLeadsLeadIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/leads/campanha': {
+      id: '/api/leads/campanha'
+      path: '/api/leads/campanha'
+      fullPath: '/api/leads/campanha'
+      preLoaderRoute: typeof ApiLeadsCampanhaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -119,6 +137,7 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ApiLeadsCampanhaRoute: ApiLeadsCampanhaRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
