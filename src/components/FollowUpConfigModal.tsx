@@ -7,6 +7,7 @@ import { getDateStringInFortaleza } from "@/lib/crm-types";
 import {
   FOLLOW_UP_FREQUENCIES,
   FOLLOW_UP_TYPES,
+  computeNextFollowUpDate,
   followUpConfigSchema,
   type FollowUpConfigInput,
   type FollowUpType,
@@ -35,12 +36,24 @@ export function FollowUpConfigModal({
   const [ativo, setAtivo] = useState(true);
   const [tipo, setTipo] = useState<FollowUpType>("Retorno de conversa");
   const [dataInicio, setDataInicio] = useState(() => getDateStringInFortaleza());
-  const [proximaData, setProximaData] = useState(() => getDateStringInFortaleza());
+  const [proximaData, setProximaData] = useState(() =>
+    computeNextFollowUpDate(getDateStringInFortaleza(), 5),
+  );
   const [isCustomFreq, setIsCustomFreq] = useState(false);
   const [frequenciaDias, setFrequenciaDias] = useState("5");
   const [horario, setHorario] = useState("");
   const [observacoes, setObservacoes] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  // Próxima data = primeiro contato + frequência. Recalcula ao mudar a
+  // frequência ou a data do primeiro contato; edição manual da próxima
+  // data é respeitada até uma dessas duas mudar de novo.
+  function recalculateNextDate(startYmd: string, frequencyDays: string) {
+    const days = Number(frequencyDays);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(startYmd)) return;
+    if (!Number.isInteger(days) || days < 1 || days > 365) return;
+    setProximaData(computeNextFollowUpDate(startYmd, days));
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -61,7 +74,7 @@ export function FollowUpConfigModal({
       setAtivo(true);
       setTipo("Retorno de conversa");
       setDataInicio(today);
-      setProximaData(today);
+      setProximaData(computeNextFollowUpDate(today, 5));
       setIsCustomFreq(false);
       setFrequenciaDias("5");
       setHorario("");
@@ -148,7 +161,10 @@ export function FollowUpConfigModal({
           </div>
 
           <div>
-            <label htmlFor="fu-tipo" className="mb-1 block text-xs font-medium text-muted-foreground">
+            <label
+              htmlFor="fu-tipo"
+              className="mb-1 block text-xs font-medium text-muted-foreground"
+            >
               Tipo de acompanhamento *
             </label>
             <select
@@ -180,6 +196,7 @@ export function FollowUpConfigModal({
                     onClick={() => {
                       setIsCustomFreq(false);
                       setFrequenciaDias(String(freq.days));
+                      recalculateNextDate(dataInicio, String(freq.days));
                     }}
                     className={`min-h-9 rounded-lg border px-2.5 text-xs font-medium transition-colors ${
                       selected
@@ -206,7 +223,10 @@ export function FollowUpConfigModal({
             </div>
             {isCustomFreq && (
               <div className="mt-2 flex items-center gap-2">
-                <label htmlFor="fu-custom-days" className="text-xs font-medium text-muted-foreground">
+                <label
+                  htmlFor="fu-custom-days"
+                  className="text-xs font-medium text-muted-foreground"
+                >
                   Repetir a cada
                 </label>
                 <input
@@ -215,7 +235,10 @@ export function FollowUpConfigModal({
                   min={1}
                   max={365}
                   value={frequenciaDias}
-                  onChange={(e) => setFrequenciaDias(e.target.value)}
+                  onChange={(e) => {
+                    setFrequenciaDias(e.target.value);
+                    recalculateNextDate(dataInicio, e.target.value);
+                  }}
                   className="min-h-10 w-24 rounded-xl border border-input bg-background px-3 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 sm:text-sm"
                 />
                 <span className="text-xs text-muted-foreground">dias</span>
@@ -225,7 +248,10 @@ export function FollowUpConfigModal({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="fu-inicio" className="mb-1 block text-xs font-medium text-muted-foreground">
+              <label
+                htmlFor="fu-inicio"
+                className="mb-1 block text-xs font-medium text-muted-foreground"
+              >
                 Data do primeiro contato *
               </label>
               <input
@@ -236,15 +262,16 @@ export function FollowUpConfigModal({
                 onChange={(e) => {
                   const next = e.target.value;
                   setDataInicio(next);
-                  if (!existing || existing.status === "Encerrado") {
-                    setProximaData(next);
-                  }
+                  recalculateNextDate(next, frequenciaDias);
                 }}
                 className="min-h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 sm:text-sm"
               />
             </div>
             <div>
-              <label htmlFor="fu-proxima" className="mb-1 block text-xs font-medium text-muted-foreground">
+              <label
+                htmlFor="fu-proxima"
+                className="mb-1 block text-xs font-medium text-muted-foreground"
+              >
                 Próxima data de retorno *
               </label>
               <input
@@ -259,7 +286,10 @@ export function FollowUpConfigModal({
           </div>
 
           <div>
-            <label htmlFor="fu-hora" className="mb-1 block text-xs font-medium text-muted-foreground">
+            <label
+              htmlFor="fu-hora"
+              className="mb-1 block text-xs font-medium text-muted-foreground"
+            >
               Horário preferencial (opcional)
             </label>
             <input
@@ -273,7 +303,10 @@ export function FollowUpConfigModal({
           </div>
 
           <div>
-            <label htmlFor="fu-obs" className="mb-1 block text-xs font-medium text-muted-foreground">
+            <label
+              htmlFor="fu-obs"
+              className="mb-1 block text-xs font-medium text-muted-foreground"
+            >
               Observações (opcional)
             </label>
             <textarea

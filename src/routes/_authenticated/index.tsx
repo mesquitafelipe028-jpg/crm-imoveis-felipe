@@ -192,6 +192,7 @@ function FunnelPage() {
     mutationFn: (leadId: string) => closeActiveLeadFollowUps(user.id, leadId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["lead-follow-ups", user.id] });
+      void queryClient.invalidateQueries({ queryKey: ["leads", user.id] });
       setPendingCloseFollowUp(null);
       toast.success("Acompanhamento encerrado.");
     },

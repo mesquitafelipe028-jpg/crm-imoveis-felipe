@@ -237,6 +237,45 @@ export function followUpLogsQueryOptions(userId: string) {
   });
 }
 
+/**
+ * Mantém leads.proximo_contato em sincronia com o follow-up: é esse campo
+ * que alimenta agenda, dashboard e o selo de retorno do lead, então as duas
+ * datas não podem divergir.
+ *
+ * - Follow-up ativo: proximo_contato = proxima_data do follow-up.
+ * - Pausado/encerrado: limpa proximo_contato SOMENTE se ele ainda for a data
+ *   que este follow-up tinha sincronizado (onlyIfCurrentEquals). Um próximo
+ *   contato manual, diferente da data do follow-up, é preservado.
+ */
+async function syncLeadNextContact(
+  userId: string,
+  leadId: string,
+  nextContact: string | null,
+  onlyIfCurrentEquals?: string,
+): Promise<void> {
+  let query = supabase
+    .from("leads")
+    .update({ proximo_contato: nextContact, updated_at: new Date().toISOString() })
+    .eq("user_id", userId)
+    .eq("id", leadId);
+  if (nextContact === null && onlyIfCurrentEquals) {
+    query = query.eq("proximo_contato", onlyIfCurrentEquals);
+  }
+  const { error } = await query;
+  if (error) throw new Error("Não foi possível atualizar o próximo contato do cliente.");
+}
+
+async function fetchLeadFollowUp(userId: string, followUpId: string): Promise<LeadFollowUp> {
+  const { data, error } = await supabase
+    .from("lead_follow_ups")
+    .select("*")
+    .eq("id", followUpId)
+    .eq("user_id", userId)
+    .single();
+  if (error || !data) throw new Error("Follow-up não encontrado.");
+  return data as LeadFollowUp;
+}
+
 export async function saveLeadFollowUp(
   userId: string,
   leadId: string,
@@ -255,6 +294,11 @@ export async function saveLeadFollowUp(
     encerrado_em: null,
   };
 
+  // Estado anterior: necessário para, ao pausar, limpar só o próximo
+  // contato que este follow-up tinha sincronizado (não um manual).
+  const previous = existingId ? await fetchLeadFollowUp(userId, existingId) : null;
+
+  let saved: LeadFollowUp;
   if (existingId) {
     const { data, error } = await supabase
       .from("lead_follow_ups")
@@ -264,20 +308,29 @@ export async function saveLeadFollowUp(
       .select("*")
       .single();
     if (error) throw new Error("Não foi possível atualizar o follow-up.");
-    return data as LeadFollowUp;
+    saved = data as LeadFollowUp;
+  } else {
+    const { data, error } = await supabase
+      .from("lead_follow_ups")
+      .insert({
+        user_id: userId,
+        lead_id: leadId,
+        ...payload,
+      })
+      .select("*")
+      .single();
+    if (error) throw new Error("Não foi possível salvar o follow-up.");
+    saved = data as LeadFollowUp;
   }
 
-  const { data, error } = await supabase
-    .from("lead_follow_ups")
-    .insert({
-      user_id: userId,
-      lead_id: leadId,
-      ...payload,
-    })
-    .select("*")
-    .single();
-  if (error) throw new Error("Não foi possível salvar o follow-up.");
-  return data as LeadFollowUp;
+  if (saved.status === "Ativo") {
+    await syncLeadNextContact(userId, leadId, saved.proxima_data);
+  } else if (previous?.status === "Ativo") {
+    // Pausou um follow-up que estava ativo: remove o retorno fantasma,
+    // mas só se o lead ainda aponta para a data dele.
+    await syncLeadNextContact(userId, leadId, null, previous.proxima_data);
+  }
+  return saved;
 }
 
 export async function completeLeadFollowUp(
@@ -314,9 +367,17 @@ export async function completeLeadFollowUp(
     .select("*")
     .single();
   if (error) throw new Error("Não foi possível programar o próximo lembrete.");
-  // Registrar o contato atualiza o lead: ele sobe para o topo da coluna.
-  await touchLead(followUp.lead_id);
-  return data as LeadFollowUp;
+  const saved = data as LeadFollowUp;
+  if (nextDate) {
+    // Sincroniza o próximo contato (e o updated_at: o lead sobe ao topo).
+    await syncLeadNextContact(userId, followUp.lead_id, nextDate);
+  } else {
+    // Follow-up pausado concluído não gera novo retorno: limpa o fantasma
+    // se o lead ainda apontava para ele e marca o lead como atualizado.
+    await syncLeadNextContact(userId, followUp.lead_id, null, followUp.proxima_data);
+    await touchLead(followUp.lead_id);
+  }
+  return saved;
 }
 
 export async function postponeLeadFollowUp(
@@ -324,6 +385,7 @@ export async function postponeLeadFollowUp(
   followUpId: string,
   nextDateYmd: string,
 ): Promise<LeadFollowUp> {
+  const previous = await fetchLeadFollowUp(userId, followUpId);
   const { data, error } = await supabase
     .from("lead_follow_ups")
     .update({ proxima_data: nextDateYmd })
@@ -332,7 +394,13 @@ export async function postponeLeadFollowUp(
     .select("*")
     .single();
   if (error) throw new Error("Não foi possível adiar o follow-up.");
-  return data as LeadFollowUp;
+  const saved = data as LeadFollowUp;
+  if (saved.status === "Ativo") {
+    await syncLeadNextContact(userId, saved.lead_id, saved.proxima_data);
+  } else if (previous.status === "Ativo") {
+    await syncLeadNextContact(userId, saved.lead_id, null, previous.proxima_data);
+  }
+  return saved;
 }
 
 export async function setLeadFollowUpStatus(
@@ -340,6 +408,7 @@ export async function setLeadFollowUpStatus(
   followUpId: string,
   status: FollowUpStatus,
 ): Promise<LeadFollowUp> {
+  const previous = await fetchLeadFollowUp(userId, followUpId);
   const { data, error } = await supabase
     .from("lead_follow_ups")
     .update({
@@ -351,10 +420,31 @@ export async function setLeadFollowUpStatus(
     .select("*")
     .single();
   if (error) throw new Error("Não foi possível alterar o status do follow-up.");
-  return data as LeadFollowUp;
+  const saved = data as LeadFollowUp;
+  if (saved.status === "Ativo") {
+    // Retomou: o próximo contato volta a ser a data do follow-up.
+    await syncLeadNextContact(userId, saved.lead_id, saved.proxima_data);
+  } else if (previous.status === "Ativo") {
+    // Pausou/encerrou: limpa só se o lead ainda aponta para este follow-up.
+    await syncLeadNextContact(userId, saved.lead_id, null, previous.proxima_data);
+  }
+  return saved;
 }
 
 export async function closeActiveLeadFollowUps(userId: string, leadId: string): Promise<void> {
+  // Datas sincronizadas pelos follow-ups ativos, para limpar o próximo
+  // contato fantasma sem apagar um retorno manual diferente.
+  const { data: open, error: fetchError } = await supabase
+    .from("lead_follow_ups")
+    .select("proxima_data, status")
+    .eq("user_id", userId)
+    .eq("lead_id", leadId)
+    .in("status", ["Ativo", "Pausado"]);
+  if (fetchError) throw new Error("Não foi possível encerrar o acompanhamento.");
+  const syncedDates = (open ?? [])
+    .filter((f) => f.status === "Ativo")
+    .map((f) => f.proxima_data as string);
+
   const { error } = await supabase
     .from("lead_follow_ups")
     .update({
@@ -365,4 +455,8 @@ export async function closeActiveLeadFollowUps(userId: string, leadId: string): 
     .eq("lead_id", leadId)
     .in("status", ["Ativo", "Pausado"]);
   if (error) throw new Error("Não foi possível encerrar o acompanhamento.");
+
+  for (const syncedDate of syncedDates) {
+    await syncLeadNextContact(userId, leadId, null, syncedDate);
+  }
 }

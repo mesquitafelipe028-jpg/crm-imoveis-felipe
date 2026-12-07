@@ -255,11 +255,25 @@ function LeadDetailPage() {
     },
   });
 
+  // Após salvar/concluir/encerrar follow-up, o próximo contato do lead pode
+  // ter mudado no banco: recarrega a ficha e reflete no campo sem reload.
+  async function refreshLeadNextContact() {
+    const fresh = await queryClient.fetchQuery({
+      ...leadQueryOptions(user.id, leadId),
+      staleTime: 0,
+    });
+    setProximoContato(fresh?.proximo_contato ?? "");
+    await queryClient.invalidateQueries({ queryKey: ["leads", user.id], exact: true });
+  }
+
   const saveFollowUpMutation = useMutation({
     mutationFn: (input: FollowUpConfigInput) =>
       saveLeadFollowUp(user.id, leadId, openFollowUp?.id ?? null, input),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["lead-follow-ups", user.id] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["lead-follow-ups", user.id] }),
+        refreshLeadNextContact(),
+      ]);
       setFollowUpConfigOpen(false);
       toast.success("Follow-up salvo!");
     },
@@ -298,8 +312,8 @@ function LeadDetailPage() {
         queryClient.invalidateQueries({ queryKey: ["lead-follow-ups", user.id] }),
         queryClient.invalidateQueries({ queryKey: ["lead-follow-up-logs", user.id] }),
         queryClient.invalidateQueries({ queryKey: ["lead_activities", user.id, leadId] }),
-        // Concluir o contato atualiza o lead: recarrega o funil para ele subir ao topo.
-        queryClient.invalidateQueries({ queryKey: ["leads", user.id] }),
+        // Concluir atualiza o lead (próximo contato + topo da coluna).
+        refreshLeadNextContact(),
       ]);
       setFollowUpCompleteOpen(false);
       toast.success("Contato concluído e próximo lembrete programado!");
@@ -310,7 +324,10 @@ function LeadDetailPage() {
   const closeFollowUpMutation = useMutation({
     mutationFn: () => closeActiveLeadFollowUps(user.id, leadId),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["lead-follow-ups", user.id] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["lead-follow-ups", user.id] }),
+        refreshLeadNextContact(),
+      ]);
       setCloseFollowUpStage(null);
       toast.success("Acompanhamento encerrado.");
     },
