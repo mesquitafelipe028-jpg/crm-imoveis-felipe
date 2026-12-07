@@ -2,7 +2,12 @@ import type { Lead } from "./crm-types";
 
 export const MAX_IMPORT_FILE_BYTES = 10 * 1024 * 1024;
 
-export const ALLOWED_IMPORT_MIME_TYPES = ["application/pdf"] as const;
+export const ALLOWED_IMPORT_MIME_TYPES = [
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+] as const;
 
 export interface ExtractedContact {
   nome: string;
@@ -169,13 +174,32 @@ function cleanEmpreendimento(value: string): string | null {
  * claro ("Empreendimento: X") antes das linhas de contato. Na dúvida,
  * retorna null — a pré-visualização permite editar antes de importar.
  */
+/**
+ * Corrige confusões típicas de OCR dentro de trechos que já parecem
+ * telefone (O→0, l/I→1), sem tocar no restante da linha (nomes).
+ * Só converte se o trecho tiver pelo menos 8 dígitos reais.
+ */
+function fixOcrPhoneNoise(line: string): string {
+  return line.replace(
+    /(?<![A-Za-zÀ-ÖØ-öø-ÿ0-9])\+?\(?\d[0-9OoIl]{1,2}\)?[\s.\-]?[0-9OoIl]{4,5}[\s.\-]?[0-9OoIl]{4}/g,
+    (candidate) => {
+      const realDigits = (candidate.match(/\d/g) ?? []).length;
+      if (realDigits < 8) return candidate;
+      return candidate.replace(/[Oo]/g, "0").replace(/[Il]/g, "1");
+    },
+  );
+}
+
 export function extractContactsFromPdfText(text: string): ExtractedContact[] {
   const contacts: ExtractedContact[] = [];
   const seen = new Set<string>();
   let currentEmpreendimento: string | null = null;
+  // Nome em linha vizinha (OCR de tabela às vezes quebra a linha):
+  // guarda a última linha sem telefone que parece nome.
+  let previousNameCandidate = "";
 
   for (const rawLine of text.split(/\r?\n/)) {
-    const line = rawLine.replace(/\u00a0/g, " ").trim();
+    const line = fixOcrPhoneNoise(rawLine.replace(/\u00a0/g, " ").trim());
     if (!line) continue;
 
     const headerMatch = line.match(/^empreendimento\s*[:\-]\s*(.+)$/i);
@@ -187,7 +211,12 @@ export function extractContactsFromPdfText(text: string): ExtractedContact[] {
       currentEmpreendimento = cleanEmpreendimento(headerMatch[1] ?? "");
       continue;
     }
-    if (!hasPhone) continue;
+    if (!hasPhone) {
+      const candidate = cleanName(line);
+      previousNameCandidate =
+        candidate && !/\d/.test(candidate) && candidate.length <= 60 ? candidate : "";
+      continue;
+    }
 
     const columns = line.split(/\s*(?:\||;|\t)\s*/);
     const hasColumns = columns.length > 1;
@@ -263,6 +292,7 @@ export function extractContactsFromPdfText(text: string): ExtractedContact[] {
         }
       }
 
+      if (!nome) nome = previousNameCandidate;
       if (!nome) continue;
       seen.add(key);
       contacts.push({
@@ -271,6 +301,7 @@ export function extractContactsFromPdfText(text: string): ExtractedContact[] {
         empreendimento: empreendimento ?? currentEmpreendimento,
       });
     }
+    previousNameCandidate = "";
   }
 
   return contacts;

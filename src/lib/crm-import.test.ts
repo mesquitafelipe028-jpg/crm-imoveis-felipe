@@ -132,4 +132,20 @@ describe("crm-import", () => {
       { nome: "João Souza", telefone: "85 99999-1111", empreendimento: "Residencial Sol" },
     ]);
   });
+
+  it("extrai contatos de texto com ruído de OCR", () => {
+    const text = [
+      "Maria Silva (85) 98I40-3O48",
+      "Joao Souza 85 99999.1111",
+      "Ana Lima",
+      "(85) 97777-6666",
+    ].join("\n");
+    const contacts = extractContactsFromPdfText(text);
+    expect(contacts.map((c) => c.nome)).toEqual(["Maria Silva", "Joao Souza", "Ana Lima"]);
+    expect(contacts.map((c) => normalizePhoneKey(c.telefone))).toEqual([
+      "5585981403048",
+      "5585999991111",
+      "5585977776666",
+    ]);
+  });
 });

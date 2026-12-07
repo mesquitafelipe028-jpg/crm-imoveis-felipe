@@ -1,5 +1,4 @@
 import { useMemo, useRef, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import { FileUp, Loader2, MessageCircle, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -12,7 +11,6 @@ import {
   revalidatePreviewRow,
   type ImportPreviewRow,
 } from "@/lib/crm-import";
-import { extractColdListFromFile } from "@/lib/crm-import.functions";
 
 interface ImportListModalProps {
   open: boolean;
@@ -24,18 +22,6 @@ interface ImportListModalProps {
   ) => Promise<void>;
 }
 
-function readFileAsDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") resolve(reader.result);
-      else reject(new Error("Não foi possível ler o arquivo."));
-    };
-    reader.onerror = () => reject(new Error("Não foi possível ler o arquivo."));
-    reader.readAsDataURL(file);
-  });
-}
-
 export function ImportListModal({
   open,
   existingLeads,
@@ -43,9 +29,9 @@ export function ImportListModal({
   onClose,
   onConfirm,
 }: ImportListModalProps) {
-  const extractFn = useServerFn(extractColdListFromFile);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [extracting, setExtracting] = useState(false);
+  const [progressMessage, setProgressMessage] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [rows, setRows] = useState<ImportPreviewRow[]>([]);
@@ -83,36 +69,33 @@ export function ImportListModal({
     }
 
     const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
-    if (!isPdf) {
-      setErrorMessage(
-        "Foto/print não é suportado nesta versão sem IA. Envie um PDF com texto selecionável (não pode ser foto ou scan da lista).",
-      );
+    const isImage = file.type.startsWith("image/");
+    if (!isPdf && !isImage) {
+      setErrorMessage("Envie um PDF ou uma foto da lista (JPG, PNG ou WebP).");
       return;
     }
 
     setExtracting(true);
     setFileName(file.name);
+    setProgressMessage("Lendo contatos do arquivo...");
     try {
-      const dataUrl = await readFileAsDataUrl(file);
-      const mimeType = file.type || "application/pdf";
-      const result = await extractFn({
-        data: { fileName: file.name, mimeType, dataUrl },
-      });
-
-      if (!result.ok) {
-        setErrorMessage(result.error);
-        setRows([]);
-        return;
-      }
-
-      setRows(buildImportPreviewRows(result.contacts, existingLeads));
+      // Extração local (texto do PDF ou OCR), carregada sob demanda.
+      const { extractContactsFromFile } = await import("@/lib/crm-import-client");
+      const contacts = await extractContactsFromFile(file, (message) =>
+        setProgressMessage(message),
+      );
+      setRows(buildImportPreviewRows(contacts, existingLeads));
     } catch (err) {
+      console.error("[import] Falha ao ler a lista:", err);
       setErrorMessage(
-        err instanceof Error ? err.message : "Erro ao ler o arquivo. Tente novamente.",
+        err instanceof Error && err.message
+          ? err.message
+          : "Não foi possível ler este arquivo. Confira se é um PDF ou foto nítida da lista e tente novamente.",
       );
       setRows([]);
     } finally {
       setExtracting(false);
+      setProgressMessage(null);
     }
   }
 
@@ -155,7 +138,7 @@ export function ImportListModal({
               Importar lista fria
             </h2>
             <p className="text-xs text-muted-foreground">
-              Envie um PDF com texto para cadastrar clientes na etapa Lista.
+              Envie um PDF ou foto da lista para cadastrar clientes na etapa Lista.
             </p>
           </div>
           <Button
@@ -174,10 +157,10 @@ export function ImportListModal({
           <input
             ref={fileInputRef}
             type="file"
-            accept="application/pdf"
+            accept="application/pdf,image/*"
             onChange={handleFileChange}
             className="sr-only"
-            aria-label="Selecionar arquivo PDF"
+            aria-label="Selecionar arquivo PDF ou foto"
           />
 
           {rows.length === 0 ? (
@@ -185,7 +168,7 @@ export function ImportListModal({
               {extracting ? (
                 <>
                   <Loader2 className="mb-3 size-8 animate-spin text-primary" />
-                  <p className="text-sm font-semibold text-foreground">Lendo contatos do arquivo...</p>
+                  <p className="text-sm font-semibold text-foreground">{progressMessage ?? "Lendo contatos do arquivo..."}</p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {fileName ?? "Isso pode levar alguns segundos."}
                   </p>
@@ -196,10 +179,10 @@ export function ImportListModal({
                     <FileUp className="size-6" />
                   </div>
                   <p className="text-sm font-semibold text-foreground">
-                    Escolha um PDF da lista
+                    Escolha um PDF ou foto da lista
                   </p>
                   <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-                    Aceita PDF com texto selecionável (várias páginas) até 10 MB. Foto/print não é suportado. O arquivo não fica salvo.
+                    Aceita PDF (com texto ou escaneado) ou foto até 10 MB. A leitura é feita no seu aparelho: o arquivo não fica salvo e não é enviado para IA.
                   </p>
                   <Button
                     type="button"
