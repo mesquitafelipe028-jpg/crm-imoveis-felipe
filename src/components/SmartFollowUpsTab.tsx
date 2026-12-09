@@ -25,6 +25,7 @@ import {
   getDateStringInFortaleza,
   getOverdueDays,
   type Lead,
+  formatLeadName,
 } from "@/lib/crm-types";
 import { formatTimeBR } from "@/lib/crm-agenda";
 import {
@@ -143,7 +144,7 @@ export function SmartFollowUpsTab({ userId, leads, followUps, logs }: SmartFollo
   const todayYmd = getDateStringInFortaleza();
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5 px-4 py-5 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-6">
+    <div className="mx-auto max-w-5xl space-y-5 px-4 py-5 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-display text-lg font-bold text-foreground">Follow-up Inteligente</h2>
@@ -173,7 +174,7 @@ export function SmartFollowUpsTab({ userId, leads, followUps, logs }: SmartFollo
             >
               <span>{opt.label}</span>
               <span
-                className={`rounded-full px-1.5 py-0.5 text-[11px] leading-none ${
+                className={`rounded-full px-1.5 py-0.5 text-xs leading-none ${
                   selected
                     ? "bg-primary-foreground/20 text-primary-foreground"
                     : "bg-muted text-muted-foreground"
@@ -214,16 +215,16 @@ export function SmartFollowUpsTab({ userId, leads, followUps, logs }: SmartFollo
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="truncate text-base font-bold text-foreground">
-                          {lead.nome}
+                          {formatLeadName(lead.nome)}
                         </h3>
                         <StageBadge status={lead.status} />
                         {overdueDays > 0 && (
-                          <span className="rounded-full bg-overdue-bg px-2 py-0.5 text-[11px] font-semibold text-destructive">
+                          <span className="rounded-full bg-overdue-bg px-2 py-0.5 text-xs font-semibold text-destructive">
                             Atrasado há {overdueDays} {overdueDays === 1 ? "dia" : "dias"}
                           </span>
                         )}
                         {isPaused && (
-                          <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                          <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">
                             Pausado
                           </span>
                         )}
@@ -257,15 +258,15 @@ export function SmartFollowUpsTab({ userId, leads, followUps, logs }: SmartFollo
 
                   <div className="mt-3 grid gap-2 rounded-xl bg-muted/40 p-3 text-xs sm:grid-cols-3">
                     <div>
-                      <span className="block text-[11px] text-muted-foreground">Motivo</span>
+                      <span className="block text-xs text-muted-foreground">Motivo</span>
                       <span className="font-semibold text-foreground">{followUp.tipo}</span>
-                      <span className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
+                      <span className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
                         <Repeat className="size-3 text-gold" />
                         {formatFrequencyLabel(followUp.frequencia_dias)}
                       </span>
                     </div>
                     <div>
-                      <span className="block text-[11px] text-muted-foreground">Data prevista</span>
+                      <span className="block text-xs text-muted-foreground">Data prevista</span>
                       <span className="inline-flex items-center gap-1 font-semibold text-foreground">
                         <Clock className="size-3 text-primary" />
                         {formatDateBR(followUp.proxima_data)}
@@ -275,7 +276,7 @@ export function SmartFollowUpsTab({ userId, leads, followUps, logs }: SmartFollo
                       </span>
                     </div>
                     <div>
-                      <span className="block text-[11px] text-muted-foreground">
+                      <span className="block text-xs text-muted-foreground">
                         Última interação
                       </span>
                       <span className="font-medium text-foreground">
@@ -389,7 +390,7 @@ export function SmartFollowUpsTab({ userId, leads, followUps, logs }: SmartFollo
                       <div>
                         <label
                           htmlFor={`fu-date-${followUp.id}`}
-                          className="mb-1 block text-[11px] font-medium text-muted-foreground"
+                          className="mb-1 block text-xs font-medium text-muted-foreground"
                         >
                           Escolher nova data
                         </label>
@@ -456,7 +457,7 @@ export function SmartFollowUpsTab({ userId, leads, followUps, logs }: SmartFollo
                       <p className="mt-1.5 text-xs text-muted-foreground">{log.observacoes}</p>
                     )}
                     {log.proxima_data_gerada && (
-                      <p className="mt-1 text-[11px] text-muted-foreground">
+                      <p className="mt-1 text-xs text-muted-foreground">
                         Próximo agendado para {formatDateBR(log.proxima_data_gerada)}
                       </p>
                     )}
@@ -477,7 +478,7 @@ export function SmartFollowUpsTab({ userId, leads, followUps, logs }: SmartFollo
                   className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-card p-4 shadow-xs"
                 >
                   <div>
-                    <p className="text-sm font-semibold text-foreground">{lead.nome}</p>
+                    <p className="text-sm font-semibold text-foreground">{formatLeadName(lead.nome)}</p>
                     <p className="text-xs text-muted-foreground">
                       {followUp.tipo} • {formatFrequencyLabel(followUp.frequencia_dias)} •{" "}
                       {followUp.total_concluidos}{" "}

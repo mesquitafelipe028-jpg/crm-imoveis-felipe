@@ -137,7 +137,7 @@ export function KanbanColumn({
           <div className="flex flex-col items-center gap-1.5 rounded-xl border border-dashed border-border/70 px-2 py-5 text-center">
             <Inbox className="size-4 text-muted-foreground" aria-hidden="true" />
             <p className="text-xs font-medium text-muted-foreground">Nenhum lead nesta etapa</p>
-            <p className="text-[11px] leading-snug text-muted-foreground">
+            <p className="text-xs leading-snug text-muted-foreground">
               Arraste um cartão para cá ou use o botão Mover.
             </p>
           </div>

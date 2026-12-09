@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, ChevronUp, X } from "lucide-react";
-import { LEAD_ORIGINS, leadCreateSchema } from "@/lib/crm-types";
+import { LEAD_ORIGINS, leadCreateSchema, maskPhoneBRInput } from "@/lib/crm-types";
 
 interface NewLeadModalProps {
   open: boolean;
@@ -130,7 +130,7 @@ export function NewLeadModal({ open, onClose, onSubmit }: NewLeadModalProps) {
               type="tel"
               required
               value={telefone}
-              onChange={(e) => setTelefone(e.target.value)}
+              onChange={(e) => setTelefone(maskPhoneBRInput(e.target.value))}
               placeholder="(11) 99999-9999"
               className="w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             />

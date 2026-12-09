@@ -479,7 +479,7 @@ function FunnelPage() {
           >
             Follow-ups
             {smartFollowUpOverdueCount > 0 && (
-              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 py-0.5 text-[11px] leading-none font-bold text-destructive-foreground">
+              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 py-0.5 text-xs leading-none font-bold text-destructive-foreground">
                 {smartFollowUpOverdueCount}
               </span>
             )}
@@ -498,7 +498,7 @@ function FunnelPage() {
           >
             Agenda
             {agendaOverdueCount > 0 && (
-              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 py-0.5 text-[11px] leading-none font-bold text-destructive-foreground">
+              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 py-0.5 text-xs leading-none font-bold text-destructive-foreground">
                 {agendaOverdueCount}
               </span>
             )}
@@ -595,7 +595,7 @@ function FunnelPage() {
                   className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-semibold text-foreground hover:border-gold/60 hover:bg-muted"
                 >
                   {status}
-                  <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-muted px-1.5 py-0.5 text-[11px] leading-none font-bold text-muted-foreground">
+                  <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-muted px-1.5 py-0.5 text-xs leading-none font-bold text-muted-foreground">
                     {count}
                   </span>
                 </button>
@@ -659,7 +659,7 @@ function FunnelPage() {
         variant="ghost"
         type="button"
         onClick={() => setModalOpen(true)}
-        className="fixed right-[max(1.25rem,env(safe-area-inset-right))] bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-30 inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition-transform hover:opacity-95 active:scale-95"
+        className="fixed right-[max(1.25rem,env(safe-area-inset-right),calc((100vw-96rem)/2+1.5rem))] bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-30 inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition-transform hover:opacity-95 active:scale-95"
       >
         <Plus className="size-4" />
         Novo lead

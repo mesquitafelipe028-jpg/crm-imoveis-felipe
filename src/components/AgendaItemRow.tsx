@@ -16,6 +16,7 @@ import {
   formatDateBR,
   getOverdueDays,
   type Lead,
+  formatLeadName,
 } from "@/lib/crm-types";
 import { formatTimeBR, type AgendaItem } from "@/lib/crm-agenda";
 
@@ -71,7 +72,7 @@ export function AgendaItemRow({
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-1.5">
             <span
-              className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+              className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${
                 isVisita
                   ? "border border-gold/50 bg-gold-soft text-foreground"
                   : "bg-secondary text-secondary-foreground"
@@ -81,7 +82,7 @@ export function AgendaItemRow({
             </span>
             {!isPending && (
               <span
-                className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${
                   item.status === "Concluída"
                     ? "bg-credit-approved-bg text-credit-approved-fg"
                     : "bg-muted text-muted-foreground"
@@ -91,7 +92,7 @@ export function AgendaItemRow({
               </span>
             )}
             {overdueDays > 0 && (
-              <span className="inline-flex items-center rounded-full bg-overdue-bg px-2 py-0.5 text-[11px] font-semibold text-destructive">
+              <span className="inline-flex items-center rounded-full bg-overdue-bg px-2 py-0.5 text-xs font-semibold text-destructive">
                 {overdueDays === 1 ? "Atrasado há 1 dia" : `Atrasado há ${overdueDays} dias`}
               </span>
             )}
@@ -119,7 +120,7 @@ export function AgendaItemRow({
                 params={{ leadId: lead.id }}
                 className="font-semibold text-primary hover:underline"
               >
-                {lead.nome}
+                {formatLeadName(lead.nome)}
               </Link>
             )}
           </div>
@@ -176,7 +177,7 @@ export function AgendaItemRow({
               href={buildWhatsAppUrl(lead.telefone)}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`Abrir WhatsApp de ${lead.nome}`}
+              aria-label={`Abrir WhatsApp de ${formatLeadName(lead.nome)}`}
               className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-whatsapp-foreground hover:opacity-95"
             >
               <MessageCircle className="size-3.5" />
@@ -240,7 +241,7 @@ export function AgendaItemRow({
         <div className="mt-3 space-y-2.5 rounded-xl border border-border bg-background p-3">
           <div className="flex flex-wrap items-end gap-2">
             <div>
-              <label htmlFor={`resched-date-${item.id}`} className="mb-1 block text-[11px] font-medium text-muted-foreground">
+              <label htmlFor={`resched-date-${item.id}`} className="mb-1 block text-xs font-medium text-muted-foreground">
                 Nova data
               </label>
               <input
@@ -252,7 +253,7 @@ export function AgendaItemRow({
               />
             </div>
             <div>
-              <label htmlFor={`resched-time-${item.id}`} className="mb-1 block text-[11px] font-medium text-muted-foreground">
+              <label htmlFor={`resched-time-${item.id}`} className="mb-1 block text-xs font-medium text-muted-foreground">
                 Hora {isVisita ? "*" : ""}
               </label>
               <input

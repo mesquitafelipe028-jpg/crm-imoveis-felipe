@@ -10,7 +10,7 @@ export function StageBadge({ status, size = "sm" }: StageBadgeProps) {
   return (
     <span
       className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border font-semibold ${
-        size === "md" ? "px-3 py-1 text-xs" : "px-2 py-0.5 text-[11px]"
+        size === "md" ? "px-3 py-1 text-xs" : "px-2 py-0.5 text-xs"
       }`}
       style={{
         backgroundColor: `color-mix(in srgb, ${color} 12%, var(--card))`,

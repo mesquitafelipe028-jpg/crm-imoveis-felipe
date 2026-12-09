@@ -24,6 +24,7 @@ import {
   WHATSAPP_SCRIPTS,
   type Lead,
   type LeadDocumentSummary,
+  formatLeadName,
 } from "@/lib/crm-types";
 
 interface LeadSheetHeaderProps {
@@ -62,7 +63,7 @@ export function LeadSheetHeader({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="truncate text-xl font-bold text-foreground sm:text-2xl">{lead.nome}</h1>
+            <h1 className="truncate text-xl font-bold text-foreground sm:text-2xl">{formatLeadName(lead.nome)}</h1>
             <StageBadge status={lead.status} />
           </div>
 

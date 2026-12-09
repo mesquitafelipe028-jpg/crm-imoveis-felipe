@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
-import { Lock } from "lucide-react";
+import { Eye, EyeOff, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { authSchema } from "@/lib/crm-types";
 import { supabase } from "@/integrations/supabase/client";
@@ -28,6 +28,8 @@ function AuthPage() {
   const [confirmation, setConfirmation] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -75,13 +77,37 @@ function AuthPage() {
     } finally { setPending(false); }
   }
 
+  async function handleForgotPassword() {
+    if (pending) return;
+    setError(null);
+    setResetSent(false);
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      setError("Digite seu e-mail acima para receber o link de recuperação.");
+      return;
+    }
+    setPending(true);
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+        redirectTo: `${window.location.origin}/auth`,
+      });
+      if (resetError) throw resetError;
+      setResetSent(true);
+      toast.success("Se o e-mail estiver cadastrado, o link de recuperação foi enviado.");
+    } catch {
+      setError("Não foi possível enviar o link agora. Tente novamente em instantes.");
+    } finally {
+      setPending(false);
+    }
+  }
+
   if (!hydrated) {
     return <div className="min-h-screen bg-background" />;
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-8">
-      <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-xs">
+    <main className="flex min-h-screen items-center justify-center bg-[radial-gradient(ellipse_at_top,var(--gold-soft),var(--background)_55%)] px-4 py-8">
+      <div className="w-full max-w-sm rounded-2xl border border-gold/40 border-t-4 border-t-primary bg-card p-6 shadow-sm">
         <div className="mb-6 flex items-center gap-3">
           <div className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
             <Lock className="size-5" />
@@ -107,7 +133,7 @@ function AuthPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="voce@exemplo.com"
-              className="w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="min-h-11 w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
@@ -115,16 +141,42 @@ function AuthPage() {
             <label htmlFor="auth-password" className="mb-1 block text-sm font-medium text-foreground">
               Senha
             </label>
-            <input
-              id="auth-password"
-              type="password"
-              autoComplete={accountExists ? "current-password" : "new-password"}
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={accountExists ? "Sua senha" : "Mínimo de 6 caracteres"}
-              className="w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-            />
+            <div className="relative">
+              <input
+                id="auth-password"
+                type={showPassword ? "text" : "password"}
+                autoComplete={accountExists ? "current-password" : "new-password"}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={accountExists ? "Sua senha" : "Mínimo de 6 caracteres"}
+                className="min-h-11 w-full rounded-xl border border-input bg-background py-2.5 pr-12 pl-3.5 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((current) => !current)}
+                aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                aria-pressed={showPassword}
+                className="absolute top-1/2 right-1 inline-flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground"
+              >
+                {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+              </button>
+            </div>
+            {accountExists && (
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => void handleForgotPassword()}
+                className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+              >
+                Esqueci minha senha
+              </button>
+            )}
+            {resetSent && (
+              <p role="status" className="text-sm text-muted-foreground">
+                Se o e-mail estiver cadastrado, você recebe um link para criar uma nova senha.
+              </p>
+            )}
           </div>
 
           {confirmation && (

@@ -7,6 +7,7 @@ import {
   computeSnoozeDate,
   formatCurrencyBRL,
   formatLastContactLabel,
+  formatLeadName,
   formatPhoneBR,
   getDateStringInFortaleza,
   getDefaultReactivationDate,
@@ -17,6 +18,7 @@ import {
   isTodayDate,
   leadUpdateSchema,
   maskCurrencyBRLInput,
+  maskPhoneBRInput,
   matchesLeadSearch,
   migrateLegacyCreditStatus,
   migrateLegacyLeadStatus,
@@ -374,5 +376,20 @@ describe("Regras do CRM", () => {
     expect(migrateLegacyCreditStatus("Aprovado")).toBe("Aprovada");
     expect(migrateLegacyCreditStatus("Reprovado")).toBe("Reprovada");
     expect(migrateLegacyCreditStatus("Aguardando documentos")).toBe("Aguardando documentos");
+  });
+});
+
+describe("formatLeadName e maskPhoneBRInput", () => {
+  it("limpa apostrofo final e caixa alta/baixa do nome", () => {
+    expect(formatLeadName("MARIA DA SILVA'")).toBe("Maria da Silva");
+    expect(formatLeadName("joao de souza")).toBe("Joao de Souza");
+    expect(formatLeadName("Ana Beatriz")).toBe("Ana Beatriz");
+  });
+
+  it("mascara telefone progressivamente", () => {
+    expect(maskPhoneBRInput("85981403048")).toBe("(85) 98140-3048");
+    expect(maskPhoneBRInput("5585981403048")).toBe("(85) 98140-3048");
+    expect(maskPhoneBRInput("85")).toBe("(85");
+    expect(maskPhoneBRInput("")).toBe("");
   });
 });

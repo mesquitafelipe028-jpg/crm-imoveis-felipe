@@ -453,6 +453,40 @@ export function formatPhoneBR(phone: string): string {
   return trimmed;
 }
 
+const NAME_PARTICLES = new Set(["de", "da", "do", "das", "dos", "e"]);
+
+/** Nome para exibicao: sem apostrofo sobrando e com caixa legivel. Nao altera o dado salvo. */
+export function formatLeadName(nome: string): string {
+  const cleaned = nome.trim().replace(/\s+/g, " ").replace(/[''"]+$/g, "").trim();
+  if (!cleaned) return cleaned;
+  const letters = cleaned.replace(/[^\p{L}]/gu, "");
+  const isAllUpper = letters.length > 1 && letters === letters.toUpperCase();
+  const isAllLower = letters.length > 1 && letters === letters.toLowerCase();
+  if (!isAllUpper && !isAllLower) return cleaned;
+  return cleaned
+    .toLowerCase()
+    .split(" ")
+    .map((part, index) =>
+      index > 0 && NAME_PARTICLES.has(part)
+        ? part
+        : part.charAt(0).toUpperCase() + part.slice(1),
+    )
+    .join(" ");
+}
+
+/** Mascara progressiva de telefone brasileiro para campos de entrada. */
+export function maskPhoneBRInput(raw: string): string {
+  let digits = raw.replace(/\D/g, "");
+  if (digits.length > 11 && digits.startsWith("55")) digits = digits.slice(2);
+  digits = digits.slice(0, 11);
+  if (digits.length <= 2) return digits ? `(${digits}` : "";
+  const ddd = digits.slice(0, 2);
+  const rest = digits.slice(2);
+  if (rest.length <= 4) return `(${ddd}) ${rest}`;
+  if (rest.length <= 8) return `(${ddd}) ${rest.slice(0, 4)}-${rest.slice(4)}`;
+  return `(${ddd}) ${rest.slice(0, 5)}-${rest.slice(5)}`;
+}
+
 export function getInitials(nome: string): string {
   const parts = nome.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "?";

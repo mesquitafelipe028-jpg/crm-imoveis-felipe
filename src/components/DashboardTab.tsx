@@ -11,7 +11,7 @@ import {
   Target,
   Trophy,
 } from "lucide-react";
-import { buildWhatsAppUrl, formatDateBR, type Lead } from "@/lib/crm-types";
+import { buildWhatsAppUrl, formatDateBR, formatLeadName, type Lead } from "@/lib/crm-types";
 import type { AgendaItem } from "@/lib/crm-agenda";
 import type { LeadFollowUp } from "@/lib/crm-followups";
 import {
@@ -366,12 +366,12 @@ export function DashboardTab({
                       params={{ leadId: lead.id }}
                       className="truncate text-sm font-semibold text-foreground hover:text-primary hover:underline"
                     >
-                      {lead.nome}
+                      {formatLeadName(lead.nome)}
                     </Link>
                     <StageBadge status={lead.status} />
                   </div>
                   <span
-                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                       daysStalled >= 7
                         ? "bg-overdue-bg text-destructive"
                         : "bg-secondary text-secondary-foreground"
@@ -466,18 +466,18 @@ export function DashboardTab({
                         params={{ leadId: item.lead.id }}
                         className="truncate text-sm font-semibold text-foreground hover:text-primary hover:underline"
                       >
-                        {item.lead.nome}
+                        {formatLeadName(item.lead.nome)}
                       </Link>
                     ) : (
                       <span className="truncate text-sm font-semibold text-foreground">
                         {item.title}
                       </span>
                     )}
-                    <span className="inline-flex shrink-0 items-center rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-semibold text-accent-foreground">
+                    <span className="inline-flex shrink-0 items-center rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
                       {item.kindLabel}
                     </span>
                     <span
-                      className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                      className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                         item.isOverdue
                           ? "bg-overdue-bg text-destructive"
                           : "bg-secondary text-secondary-foreground"
@@ -507,7 +507,7 @@ export function DashboardTab({
                       href={buildWhatsAppUrl(item.lead.telefone)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`Abrir WhatsApp de ${item.lead.nome}`}
+                      aria-label={`Abrir WhatsApp de ${formatLeadName(item.lead.nome)}`}
                       className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-whatsapp-foreground hover:opacity-95"
                     >
                       <MessageCircle className="size-3.5" />

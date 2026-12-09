@@ -21,6 +21,7 @@ import {
   getOverdueDays,
   leadNoteCreateSchema,
   type Lead,
+  formatLeadName,
 } from "@/lib/crm-types";
 import {
   SEM_CONTATO_DIAS,
@@ -191,17 +192,17 @@ export function AgendaTab({
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex items-center rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-accent-foreground">
+              <span className="inline-flex items-center rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground">
                 Retorno
               </span>
               <StageBadge status={lead.status} />
               {overdueDays > 0 && (
-                <span className="inline-flex items-center rounded-full bg-overdue-bg px-2 py-0.5 text-[11px] font-semibold text-destructive">
+                <span className="inline-flex items-center rounded-full bg-overdue-bg px-2 py-0.5 text-xs font-semibold text-destructive">
                   {overdueDays === 1 ? "Atrasado há 1 dia" : `Atrasado há ${overdueDays} dias`}
                 </span>
               )}
             </div>
-            <h3 className="text-sm font-semibold text-foreground">{lead.nome}</h3>
+            <h3 className="text-sm font-semibold text-foreground">{formatLeadName(lead.nome)}</h3>
             <p className="text-xs text-muted-foreground">
               {formatPhoneBR(lead.telefone)} • {formatDateBR(lead.proximo_contato)}
             </p>
@@ -264,7 +265,7 @@ export function AgendaTab({
               href={buildWhatsAppUrl(lead.telefone)}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`Abrir WhatsApp de ${lead.nome}`}
+              aria-label={`Abrir WhatsApp de ${formatLeadName(lead.nome)}`}
               className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-whatsapp-foreground hover:opacity-95"
             >
               <MessageCircle className="size-3.5" />
@@ -292,7 +293,7 @@ export function AgendaTab({
             />
             <div className="flex flex-wrap items-end gap-2">
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-muted-foreground">
+                <label className="mb-1 block text-xs font-medium text-muted-foreground">
                   Próximo contato (opcional)
                 </label>
                 <input
@@ -453,11 +454,11 @@ export function AgendaTab({
                   <div className="min-w-0 space-y-0.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="truncate text-sm font-semibold text-foreground">
-                        {lead.nome}
+                        {formatLeadName(lead.nome)}
                       </span>
                       <StageBadge status={lead.status} />
                       {overdueDays > 0 && (
-                        <span className="rounded-full bg-overdue-bg px-2 py-0.5 text-[11px] font-semibold text-destructive">
+                        <span className="rounded-full bg-overdue-bg px-2 py-0.5 text-xs font-semibold text-destructive">
                           Atrasado {overdueDays}d
                         </span>
                       )}
@@ -543,9 +544,9 @@ export function AgendaTab({
                   >
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-sm font-semibold text-foreground">{lead.nome}</span>
+                        <span className="text-sm font-semibold text-foreground">{formatLeadName(lead.nome)}</span>
                         <StageBadge status={lead.status} />
-                        <span className="rounded-full bg-overdue-bg px-2 py-0.5 text-[11px] font-semibold text-destructive">
+                        <span className="rounded-full bg-overdue-bg px-2 py-0.5 text-xs font-semibold text-destructive">
                           Há {daysWithoutContact} dias sem contato
                         </span>
                       </div>
@@ -556,7 +557,7 @@ export function AgendaTab({
                         href={buildWhatsAppUrl(lead.telefone)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`Abrir WhatsApp de ${lead.nome}`}
+                        aria-label={`Abrir WhatsApp de ${formatLeadName(lead.nome)}`}
                         className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-whatsapp-foreground hover:opacity-95"
                       >
                         <MessageCircle className="size-3.5" />

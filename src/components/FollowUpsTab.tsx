@@ -14,6 +14,7 @@ import {
   getOverdueDays,
   leadNoteCreateSchema,
   type Lead,
+  formatLeadName,
 } from "@/lib/crm-types";
 
 interface FollowUpsTabProps {
@@ -88,7 +89,7 @@ function FollowUpItem({ lead, userId, section }: { lead: Lead; userId: string; s
     <article className="rounded-xl border border-border bg-card p-3.5 shadow-xs">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-[15px] font-semibold text-card-foreground">{lead.nome}</h3>
+          <h3 className="truncate text-[15px] font-semibold text-card-foreground">{formatLeadName(lead.nome)}</h3>
           <div className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
             <Phone className="size-3.5 shrink-0" />
             <span className="truncate">{lead.telefone}</span>

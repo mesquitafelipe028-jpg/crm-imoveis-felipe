@@ -245,12 +245,12 @@ export function ImportListModal({
 
                       <div className="flex items-center gap-1.5">
                         {!row.isPhoneValid && (
-                          <span className="rounded-full bg-overdue-bg px-2 py-0.5 text-[11px] font-semibold text-destructive">
+                          <span className="rounded-full bg-overdue-bg px-2 py-0.5 text-xs font-semibold text-destructive">
                             Telefone inválido
                           </span>
                         )}
                         {row.isPhoneValid && row.isDuplicate && (
-                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
                             Já cadastrado
                           </span>
                         )}

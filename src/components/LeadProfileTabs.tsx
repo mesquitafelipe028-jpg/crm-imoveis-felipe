@@ -10,6 +10,7 @@ import {
   PROPERTY_TYPE_OPTIONS,
   formatDateTimeBR,
   maskCurrencyBRLInput,
+  maskPhoneBRInput,
 } from "@/lib/crm-types";
 
 export type TriState = "sim" | "nao" | "nao_informado";
@@ -100,7 +101,7 @@ export function PersonalDataTab(p: PersonalTabProps) {
         </div>
         <div>
           <label htmlFor="lead-telefone" className={labelCls}>WhatsApp *</label>
-          <input id="lead-telefone" type="tel" required value={p.telefone} onChange={(e) => p.setTelefone(e.target.value)} className={inputCls} />
+          <input id="lead-telefone" type="tel" inputMode="tel" autoComplete="tel" required value={p.telefone} onChange={(e) => p.setTelefone(maskPhoneBRInput(e.target.value))} placeholder="(85) 99999-9999" className={inputCls} />
         </div>
         <div>
           <label htmlFor="lead-email" className={labelCls}>E-mail</label>

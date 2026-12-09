@@ -28,6 +28,7 @@ import {
   type ReturnDateTone,
   type Lead,
   type LeadStatus,
+  formatLeadName,
 } from "@/lib/crm-types";
 
 const AVATAR_TONES = [
@@ -116,12 +117,12 @@ export function LeadCard({
           params={{ leadId: lead.id }}
           className="min-w-0 flex-1 pt-0.5 text-sm font-semibold leading-snug text-card-foreground hover:text-primary"
         >
-          <span className="line-clamp-2">{lead.nome}</span>
+          <span className="line-clamp-2">{formatLeadName(lead.nome)}</span>
         </Link>
 
         <button
           type="button"
-          aria-label={`Arrastar ${lead.nome}`}
+          aria-label={`Arrastar ${formatLeadName(lead.nome)}`}
           className="inline-flex min-h-11 min-w-11 -mt-1.5 -mr-1.5 touch-none items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground active:cursor-grabbing"
           {...listeners}
           {...attributes}
@@ -186,7 +187,7 @@ export function LeadCard({
       )}
 
       {entryLabel && (
-        <p className="mt-1.5 truncate text-[11px] text-muted-foreground" title={entryLabel}>
+        <p className="mt-1.5 truncate text-xs text-muted-foreground" title={entryLabel}>
           {entryLabel}
         </p>
       )}
@@ -204,7 +205,7 @@ export function LeadCard({
           {!isDraggingOverlay && onMoveLead && (
             <button
               type="button"
-              aria-label={`Mover ${lead.nome} para outra etapa`}
+              aria-label={`Mover ${formatLeadName(lead.nome)} para outra etapa`}
               aria-expanded={moveOpen}
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => setMoveOpen(true)}
@@ -218,8 +219,8 @@ export function LeadCard({
           {!isDraggingOverlay && onDeleteLead && (
             <button
               type="button"
-              aria-label={`Excluir ${lead.nome}`}
-              title={`Excluir ${lead.nome}`}
+              aria-label={`Excluir ${formatLeadName(lead.nome)}`}
+              title={`Excluir ${formatLeadName(lead.nome)}`}
               onPointerDown={(e) => e.stopPropagation()}
               onClick={(e) => {
                 e.stopPropagation();
@@ -254,7 +255,7 @@ export function LeadCard({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`Mover ${lead.nome} para`}
+          aria-label={`Mover ${formatLeadName(lead.nome)} para`}
           className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/40 p-4 sm:items-center"
           onClick={() => setMoveOpen(false)}
         >
@@ -263,7 +264,7 @@ export function LeadCard({
             className="w-full max-w-sm rounded-2xl bg-card p-4 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="mb-2.5 text-sm font-bold text-foreground">Mover {lead.nome} para:</p>
+            <p className="mb-2.5 text-sm font-bold text-foreground">Mover {formatLeadName(lead.nome)} para:</p>
             <div className="grid grid-cols-1 gap-1">
               {LEAD_STATUSES.map((target) => (
                 <button

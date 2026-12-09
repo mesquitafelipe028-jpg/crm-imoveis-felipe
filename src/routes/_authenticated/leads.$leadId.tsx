@@ -513,7 +513,7 @@ function LeadDetailPage() {
 
   return (
     <div className="min-h-screen bg-background pb-24">
-      <div className="mx-auto max-w-4xl space-y-4 px-4 pt-4 sm:px-6 sm:pt-6">
+      <div className="mx-auto max-w-5xl space-y-4 px-4 pt-4 sm:px-6 sm:pt-6">
         <div className="flex items-center justify-between gap-2">
           <Link
             to="/"
@@ -577,7 +577,7 @@ function LeadDetailPage() {
               <StickyNote className="size-4 text-gold" aria-hidden="true" />
               Observação (visível no funil)
             </label>
-            <span className="text-[11px] text-muted-foreground">{lembrete.length}/200</span>
+            <span className="text-xs text-muted-foreground">{lembrete.length}/200</span>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <input
