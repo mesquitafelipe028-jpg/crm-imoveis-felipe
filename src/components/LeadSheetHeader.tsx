@@ -190,7 +190,7 @@ export function LeadSheetHeader({
               target="_blank"
               rel="noopener noreferrer"
               title={script.description}
-              className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs font-semibold text-foreground hover:bg-muted"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs font-semibold text-foreground hover:bg-muted"
             >
               <MessageCircle className="size-3.5" />
               {script.label}

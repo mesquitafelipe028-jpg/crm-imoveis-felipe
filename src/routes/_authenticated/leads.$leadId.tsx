@@ -772,7 +772,7 @@ function LeadDetailPage() {
               />
             )}
 
-            <div className="sticky bottom-3 z-20 flex justify-end">
+            <div className="sticky bottom-0 z-20 -mx-4 flex justify-end border-t border-border bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:-mx-6 sm:px-6">
               <Button
                 variant="ghost"
                 type="submit"

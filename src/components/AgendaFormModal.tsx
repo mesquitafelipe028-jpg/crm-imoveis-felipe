@@ -123,7 +123,7 @@ export function AgendaFormModal({
             type="button"
             onClick={onClose}
             aria-label="Fechar"
-            className="min-h-10 min-w-10 rounded-xl text-muted-foreground hover:bg-muted"
+            className="min-h-11 min-w-11 rounded-xl text-muted-foreground hover:bg-muted"
           >
             <X className="size-4" />
           </Button>

@@ -122,7 +122,7 @@ function AuthPage() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Mínimo de 6 caracteres"
+              placeholder={accountExists ? "Sua senha" : "Mínimo de 6 caracteres"}
               className="w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </div>
@@ -141,12 +141,12 @@ function AuthPage() {
               variant="ghost"
             type="submit"
             disabled={pending}
-            className="w-full rounded-xl bg-primary py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-95"
+            className="min-h-11 w-full rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-95"
           >
             {pending ? "Aguarde…" : accountExists ? "Entrar" : "Criar minha conta"}
           </Button>
         </form>
-        <Button type="button" variant="link" disabled={pending} className="mt-3 w-full" onClick={() => {
+        <Button type="button" variant="link" disabled={pending} className="mt-2 min-h-11 w-full underline underline-offset-4" onClick={() => {
           setAccountExists((current) => !current);
           setError(null);
           setConfirmation(false);

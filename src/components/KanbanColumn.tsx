@@ -4,6 +4,7 @@ import { STAGE_COLOR_VAR, type Lead, type LeadStatus } from "@/lib/crm-types";
 import { LeadCard } from "./LeadCard";
 
 interface KanbanColumnProps {
+  anchorId?: string;
   status: LeadStatus;
   leads: Lead[];
   onMoveLead: (lead: Lead, nextStatus: LeadStatus) => void;
@@ -14,6 +15,7 @@ interface KanbanColumnProps {
 }
 
 export function KanbanColumn({
+  anchorId,
   status,
   leads,
   onMoveLead,
@@ -29,6 +31,7 @@ export function KanbanColumn({
   if (collapsed) {
     return (
       <section
+        id={anchorId}
         ref={setNodeRef}
         aria-label={`Etapa ${status} recolhida`}
         className={`flex h-full w-14 shrink-0 snap-start flex-col rounded-2xl border border-t-[3px] transition-all ${
@@ -74,6 +77,7 @@ export function KanbanColumn({
 
   return (
     <section
+      id={anchorId}
       ref={setNodeRef}
       aria-label={`Etapa ${status}`}
       className={`flex h-full min-h-0 w-[272px] shrink-0 snap-start flex-col rounded-2xl bg-column p-2.5 transition-all sm:w-[290px] md:w-[300px] md:p-3 ${

@@ -99,7 +99,7 @@ export function LeadCard({
     <article
       ref={isDraggingOverlay ? undefined : setNodeRef}
       style={style}
-      className={`relative min-w-0 shrink-0 overflow-hidden rounded-xl border border-l-[3px] border-border bg-card p-3 shadow-xs transition-shadow ${
+      className={`relative min-w-0 shrink-0 overflow-hidden rounded-xl border border-l-[3px] border-border bg-card p-2.5 shadow-xs transition-shadow ${
         isDragging ? "opacity-40" : "hover:shadow-sm"
       } ${isDraggingOverlay ? "shadow-lg ring-2 ring-primary/30" : ""}`}
     >
@@ -191,7 +191,7 @@ export function LeadCard({
         </p>
       )}
 
-      <div className="mt-2.5 grid gap-1.5 border-t border-border/70 pt-2">
+      <div className="mt-2 grid gap-1.5 border-t border-border/70 pt-1.5">
         <div className="flex min-w-0 items-center justify-between gap-1">
           <Link
             to="/leads/$leadId"
@@ -225,9 +225,10 @@ export function LeadCard({
                 e.stopPropagation();
                 onDeleteLead(lead);
               }}
-              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+              className="ml-2 inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg border border-destructive/30 px-2 text-xs font-semibold text-destructive/85 hover:bg-destructive/10 hover:text-destructive"
             >
-              <Trash2 className="size-4" />
+              <Trash2 className="size-3.5" />
+              Excluir
             </button>
           )}
         </div>

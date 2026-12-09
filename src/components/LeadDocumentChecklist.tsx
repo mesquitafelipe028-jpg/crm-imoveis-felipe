@@ -168,7 +168,7 @@ export function LeadDocumentChecklist({
                             toggleMutation.mutate({ docKey: item.key, status: option });
                           }
                         }}
-                        className={`inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border px-2.5 text-xs font-semibold transition-colors ${
+                        className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border px-2.5 text-xs font-semibold transition-colors ${
                           active
                             ? activeCls
                             : "border-border bg-card text-muted-foreground hover:bg-muted"

@@ -225,7 +225,7 @@ export function AgendaTab({
                       },
                 )
               }
-              className="min-h-10 rounded-xl bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-95"
+              className="min-h-11 rounded-xl bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-95"
             >
               <NotebookPen className="mr-1 size-3.5" />
               Registrar contato
@@ -245,7 +245,7 @@ export function AgendaTab({
                       },
                 )
               }
-              className="min-h-10 rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted"
+              className="min-h-11 rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted"
             >
               <Clock className="mr-1 size-3.5" />
               Adiar
@@ -255,7 +255,7 @@ export function AgendaTab({
               type="button"
               disabled={busy}
               onClick={() => updateReturnMutation.mutate({ leadId: lead.id, proximo_contato: null })}
-              className="min-h-10 rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted"
+              className="min-h-11 rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted"
             >
               <Check className="mr-1 size-3.5" />
               Concluir
@@ -265,7 +265,7 @@ export function AgendaTab({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Abrir WhatsApp de ${lead.nome}`}
-              className="inline-flex min-h-10 items-center gap-1 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-whatsapp-foreground hover:opacity-95"
+              className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-whatsapp-foreground hover:opacity-95"
             >
               <MessageCircle className="size-3.5" />
               WhatsApp
@@ -273,7 +273,7 @@ export function AgendaTab({
             <Link
               to="/leads/$leadId"
               params={{ leadId: lead.id }}
-              className="inline-flex min-h-10 items-center rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground hover:bg-muted"
+              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground hover:bg-muted"
             >
               Ficha
             </Link>
@@ -299,7 +299,7 @@ export function AgendaTab({
                   type="date"
                   value={returnPanel.nextDate}
                   onChange={(e) => setReturnPanel({ ...returnPanel, nextDate: e.target.value })}
-                  className="min-h-10 rounded-xl border border-input bg-card px-2.5 text-base text-foreground sm:text-sm"
+                  className="min-h-11 rounded-xl border border-input bg-card px-2.5 text-base text-foreground sm:text-sm"
                 />
               </div>
               <Button
@@ -321,7 +321,7 @@ export function AgendaTab({
                     nextDate: returnPanel.nextDate,
                   });
                 }}
-                className="min-h-10 rounded-xl bg-primary px-3.5 text-xs font-semibold text-primary-foreground"
+                className="min-h-11 rounded-xl bg-primary px-3.5 text-xs font-semibold text-primary-foreground"
               >
                 {registerContactMutation.isPending ? "Salvando..." : "Salvar contato"}
               </Button>
@@ -329,7 +329,7 @@ export function AgendaTab({
                 variant="ghost"
                 type="button"
                 onClick={() => setReturnPanel(null)}
-                className="min-h-10 rounded-xl border border-border px-3 text-xs font-medium text-foreground"
+                className="min-h-11 rounded-xl border border-border px-3 text-xs font-medium text-foreground"
               >
                 Cancelar
               </Button>
@@ -356,7 +356,7 @@ export function AgendaTab({
                     proximo_contato: computeSnoozeDate(lead.proximo_contato, days),
                   })
                 }
-                className="min-h-10 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-foreground hover:bg-muted"
+                className="min-h-11 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-foreground hover:bg-muted"
               >
                 +{days} {days === 1 ? "dia" : "dias"}
               </Button>
@@ -365,7 +365,7 @@ export function AgendaTab({
               type="date"
               value={returnPanel.customDate}
               onChange={(e) => setReturnPanel({ ...returnPanel, customDate: e.target.value })}
-              className="min-h-10 rounded-xl border border-input bg-card px-2.5 text-base text-foreground sm:text-sm"
+              className="min-h-11 rounded-xl border border-input bg-card px-2.5 text-base text-foreground sm:text-sm"
             />
             <Button
               variant="ghost"
@@ -377,7 +377,7 @@ export function AgendaTab({
                   proximo_contato: returnPanel.customDate,
                 })
               }
-              className="min-h-10 rounded-xl bg-primary px-3 text-xs font-semibold text-primary-foreground"
+              className="min-h-11 rounded-xl bg-primary px-3 text-xs font-semibold text-primary-foreground"
             >
               Aplicar
             </Button>
@@ -475,7 +475,7 @@ export function AgendaTab({
                       href={buildWhatsAppUrl(lead.telefone)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-10 items-center gap-1 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-whatsapp-foreground hover:opacity-95"
+                      className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-whatsapp-foreground hover:opacity-95"
                     >
                       <MessageCircle className="size-3.5" />
                       WhatsApp
@@ -483,7 +483,7 @@ export function AgendaTab({
                     <Link
                       to="/leads/$leadId"
                       params={{ leadId: lead.id }}
-                      className="inline-flex min-h-10 items-center rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted"
+                      className="inline-flex min-h-11 items-center rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted"
                     >
                       Ficha
                     </Link>
@@ -553,7 +553,7 @@ export function AgendaTab({
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`Abrir WhatsApp de ${lead.nome}`}
-                        className="inline-flex min-h-10 items-center gap-1 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-whatsapp-foreground hover:opacity-95"
+                        className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-whatsapp-foreground hover:opacity-95"
                       >
                         <MessageCircle className="size-3.5" />
                         WhatsApp
@@ -561,7 +561,7 @@ export function AgendaTab({
                       <Link
                         to="/leads/$leadId"
                         params={{ leadId: lead.id }}
-                        className="inline-flex min-h-10 items-center rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground hover:bg-muted"
+                        className="inline-flex min-h-11 items-center rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground hover:bg-muted"
                       >
                         Ficha
                       </Link>

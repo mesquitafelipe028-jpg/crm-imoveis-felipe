@@ -47,7 +47,7 @@ export function HourSlotPicker({
               type="button"
               aria-pressed={selected}
               onClick={() => onChange(selected && allowClear ? "" : slot)}
-              className={`min-h-10 shrink-0 rounded-lg border px-2.5 text-xs font-medium tabular-nums transition-colors ${
+              className={`min-h-11 shrink-0 rounded-lg border px-2.5 text-xs font-medium tabular-nums transition-colors ${
                 selected
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-background text-foreground hover:bg-muted"

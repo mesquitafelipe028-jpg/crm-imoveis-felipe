@@ -163,7 +163,7 @@ export function SmartFollowUpsTab({ userId, leads, followUps, logs }: SmartFollo
               role="tab"
               aria-selected={selected}
               onClick={() => setFilter(opt.key)}
-              className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors ${
+              className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors ${
                 selected
                   ? "border-primary bg-primary text-primary-foreground"
                   : opt.danger
@@ -239,7 +239,7 @@ export function SmartFollowUpsTab({ userId, leads, followUps, logs }: SmartFollo
                         href={buildWhatsAppUrl(lead.telefone)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-whatsapp-foreground hover:opacity-95"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-whatsapp-foreground hover:opacity-95"
                       >
                         <MessageCircle className="size-3.5" />
                         WhatsApp
@@ -247,7 +247,7 @@ export function SmartFollowUpsTab({ userId, leads, followUps, logs }: SmartFollo
                       <Link
                         to="/leads/$leadId"
                         params={{ leadId: lead.id }}
-                        className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted"
+                        className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted"
                       >
                         <ExternalLink className="size-3.5" />
                         Abrir ficha
@@ -300,7 +300,7 @@ export function SmartFollowUpsTab({ userId, leads, followUps, logs }: SmartFollo
                       type="button"
                       disabled={busy}
                       onClick={() => setCompletingItem({ followUp, lead })}
-                      className="min-h-10 rounded-xl bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-95"
+                      className="min-h-11 rounded-xl bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-95"
                     >
                       <CheckCircle2 className="mr-1 size-3.5" />
                       Concluir contato
@@ -315,7 +315,7 @@ export function SmartFollowUpsTab({ userId, leads, followUps, logs }: SmartFollo
                           nextDate: addDaysYmd(todayYmd, 1),
                         })
                       }
-                      className="min-h-10 rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted"
+                      className="min-h-11 rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted"
                     >
                       Amanhã
                     </Button>
@@ -329,7 +329,7 @@ export function SmartFollowUpsTab({ userId, leads, followUps, logs }: SmartFollo
                           nextDate: addDaysYmd(todayYmd, 3),
                         })
                       }
-                      className="min-h-10 rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted"
+                      className="min-h-11 rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted"
                     >
                       +3 dias
                     </Button>
@@ -341,7 +341,7 @@ export function SmartFollowUpsTab({ userId, leads, followUps, logs }: SmartFollo
                         setCustomDate(followUp.proxima_data);
                         setDatePickerId(showDatePicker ? null : followUp.id);
                       }}
-                      className="min-h-10 rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted"
+                      className="min-h-11 rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted"
                     >
                       <CalendarClock className="mr-1 size-3.5" />
                       Outra data
@@ -356,7 +356,7 @@ export function SmartFollowUpsTab({ userId, leads, followUps, logs }: SmartFollo
                           status: isPaused ? "Ativo" : "Pausado",
                         })
                       }
-                      className="min-h-10 rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted"
+                      className="min-h-11 rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted"
                     >
                       {isPaused ? (
                         <>
@@ -377,7 +377,7 @@ export function SmartFollowUpsTab({ userId, leads, followUps, logs }: SmartFollo
                       onClick={() =>
                         statusMutation.mutate({ id: followUp.id, status: "Encerrado" })
                       }
-                      className="min-h-10 rounded-xl border border-border bg-background px-3 text-xs font-medium text-destructive hover:bg-overdue-bg"
+                      className="min-h-11 rounded-xl border border-border bg-background px-3 text-xs font-medium text-destructive hover:bg-overdue-bg"
                     >
                       <XCircle className="mr-1 size-3.5" />
                       Encerrar
@@ -398,7 +398,7 @@ export function SmartFollowUpsTab({ userId, leads, followUps, logs }: SmartFollo
                           type="date"
                           value={customDate}
                           onChange={(e) => setCustomDate(e.target.value)}
-                          className="min-h-10 rounded-xl border border-input bg-card px-2.5 text-base text-foreground sm:text-sm"
+                          className="min-h-11 rounded-xl border border-input bg-card px-2.5 text-base text-foreground sm:text-sm"
                         />
                       </div>
                       <Button
@@ -408,7 +408,7 @@ export function SmartFollowUpsTab({ userId, leads, followUps, logs }: SmartFollo
                         onClick={() =>
                           postponeMutation.mutate({ id: followUp.id, nextDate: customDate })
                         }
-                        className="min-h-10 rounded-xl bg-primary px-3.5 text-xs font-semibold text-primary-foreground"
+                        className="min-h-11 rounded-xl bg-primary px-3.5 text-xs font-semibold text-primary-foreground"
                       >
                         Salvar
                       </Button>
@@ -416,7 +416,7 @@ export function SmartFollowUpsTab({ userId, leads, followUps, logs }: SmartFollo
                         variant="ghost"
                         type="button"
                         onClick={() => setDatePickerId(null)}
-                        className="min-h-10 rounded-xl border border-border px-3 text-xs font-medium text-foreground"
+                        className="min-h-11 rounded-xl border border-border px-3 text-xs font-medium text-foreground"
                       >
                         Cancelar
                       </Button>
@@ -487,7 +487,7 @@ export function SmartFollowUpsTab({ userId, leads, followUps, logs }: SmartFollo
                   <Link
                     to="/leads/$leadId"
                     params={{ leadId: lead.id }}
-                    className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted"
+                    className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted"
                   >
                     <ExternalLink className="size-3.5" />
                     Abrir ficha

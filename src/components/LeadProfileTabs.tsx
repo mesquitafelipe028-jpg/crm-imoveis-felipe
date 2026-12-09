@@ -53,7 +53,7 @@ function TriStateButtons({
             key={opt.id}
             type="button"
             onClick={() => onChange(opt.id)}
-            className={`min-h-10 rounded-xl border px-2 text-xs font-semibold transition-colors ${
+            className={`min-h-11 rounded-xl border px-2 text-xs font-semibold transition-colors ${
               value === opt.id
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-border bg-background text-foreground hover:bg-muted"
@@ -257,7 +257,7 @@ export function PropertyPreferencesTab(p: PropertyTabProps) {
                   key={opt}
                   type="button"
                   onClick={() => toggleArrayItem(p.tiposImovel, opt, p.setTiposImovel)}
-                  className={`min-h-10 rounded-xl border px-3.5 text-sm font-semibold transition-colors ${
+                  className={`min-h-11 rounded-xl border px-3.5 text-sm font-semibold transition-colors ${
                     active
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-background text-foreground hover:bg-muted"
@@ -306,7 +306,7 @@ export function PropertyPreferencesTab(p: PropertyTabProps) {
                   key={cond}
                   type="button"
                   onClick={() => p.setSituacaoImovel(p.situacaoImovel === cond ? "" : cond)}
-                  className={`min-h-10 rounded-xl border px-3 text-xs font-semibold transition-colors ${
+                  className={`min-h-11 rounded-xl border px-3 text-xs font-semibold transition-colors ${
                     p.situacaoImovel === cond
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-background text-foreground hover:bg-muted"
@@ -329,7 +329,7 @@ export function PropertyPreferencesTab(p: PropertyTabProps) {
                   key={feat}
                   type="button"
                   onClick={() => toggleArrayItem(p.caracteristicas, feat, p.setCaracteristicas)}
-                  className={`min-h-9 rounded-xl border px-3 text-xs font-semibold transition-colors ${
+                  className={`min-h-11 rounded-xl border px-3 text-xs font-semibold transition-colors ${
                     active
                       ? "border-gold bg-gold-soft text-foreground"
                       : "border-border bg-background text-muted-foreground hover:bg-muted"

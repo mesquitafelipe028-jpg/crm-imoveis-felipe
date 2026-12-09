@@ -384,14 +384,14 @@ function FunnelPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:w-96">
+          <div className="flex min-w-0 flex-1 items-center gap-2 lg:max-w-xl">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Buscar por nome, telefone, e-mail ou empreendimento..."
+                placeholder="Buscar nome, telefone ou empreendimento"
                 aria-label="Buscar por nome, telefone, e-mail ou empreendimento"
                 className="min-h-11 w-full rounded-xl border border-input bg-background py-2 pr-9 pl-9 text-base text-foreground outline-none focus:border-gold focus:ring-2 focus:ring-gold/25 sm:text-sm"
               />
@@ -401,9 +401,9 @@ function FunnelPage() {
                   type="button"
                   onClick={() => setSearch("")}
                   aria-label="Limpar busca"
-                  className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground"
+                  className="absolute top-1/2 right-1 inline-flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground"
                 >
-                  <X className="size-3.5" />
+                  <X className="size-4" />
                 </Button>
               )}
             </div>
@@ -574,6 +574,35 @@ function FunnelPage() {
             </Button>
           </div>
 
+          <nav
+            aria-label="Ir para a etapa do funil"
+            className="mx-auto flex w-full max-w-screen-2xl gap-1.5 overflow-x-auto px-4 pt-2.5 md:px-6"
+          >
+            {LEAD_STATUSES.map((status, stageIndex) => {
+              const count = filteredLeads.filter((lead) => lead.status === status).length;
+              return (
+                <button
+                  key={status}
+                  type="button"
+                  onClick={() => {
+                    if (collapsedStatuses.has(status)) toggleColumn(status);
+                    requestAnimationFrame(() => {
+                      document
+                        .getElementById(`funil-etapa-${stageIndex}`)
+                        ?.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+                    });
+                  }}
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-semibold text-foreground hover:border-gold/60 hover:bg-muted"
+                >
+                  {status}
+                  <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-muted px-1.5 py-0.5 text-[11px] leading-none font-bold text-muted-foreground">
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+
           <main className="flex-1 overflow-x-auto snap-x snap-mandatory scroll-pl-4 px-4 py-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:scroll-pl-6 md:px-6">
             <DndContext
               sensors={sensors}
@@ -582,9 +611,10 @@ function FunnelPage() {
               onDragEnd={handleDragEnd}
             >
               <div className="flex h-[calc(100dvh-16rem)] min-h-[360px] items-stretch gap-3 pr-4 md:h-[calc(100dvh-15rem)] md:gap-4">
-                {LEAD_STATUSES.map((status) => (
+                {LEAD_STATUSES.map((status, stageIndex) => (
                   <KanbanColumn
                     key={status}
+                    anchorId={`funil-etapa-${stageIndex}`}
                     status={status}
                     leads={filteredLeads.filter((lead) => lead.status === status)}
                     onMoveLead={requestMoveLead}
@@ -696,14 +726,16 @@ function FunnelPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleteMutation.isPending}>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleteMutation.isPending} className="min-h-11">
+                Cancelar
+              </AlertDialogCancel>
             <AlertDialogAction
               disabled={deleteMutation.isPending}
               onClick={(e) => {
                 e.preventDefault();
                 if (pendingDeleteLead) deleteMutation.mutate(pendingDeleteLead.id);
               }}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="min-h-11 bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {deleteMutation.isPending ? "Excluindo..." : "Excluir"}
             </AlertDialogAction>

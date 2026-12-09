@@ -374,7 +374,7 @@ export function DashboardTab({
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`Abrir WhatsApp de ${item.lead.nome}`}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-whatsapp-foreground hover:opacity-95"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-whatsapp-foreground hover:opacity-95"
                     >
                       <MessageCircle className="size-3.5" />
                       WhatsApp
@@ -382,7 +382,7 @@ export function DashboardTab({
                     <Link
                       to="/leads/$leadId"
                       params={{ leadId: item.lead.id }}
-                      className="inline-flex min-h-10 items-center rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground hover:bg-muted"
+                      className="inline-flex min-h-11 items-center rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground hover:bg-muted"
                     >
                       Ficha
                     </Link>

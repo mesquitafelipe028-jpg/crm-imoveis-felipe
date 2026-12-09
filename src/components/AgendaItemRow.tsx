@@ -137,7 +137,7 @@ export function AgendaItemRow({
                 type="button"
                 disabled={busy}
                 onClick={handleCompleteClick}
-                className="min-h-10 rounded-xl bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-95"
+                className="min-h-11 rounded-xl bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-95"
               >
                 <Check className="mr-1 size-3.5" />
                 Concluir
@@ -151,7 +151,7 @@ export function AgendaItemRow({
                   setNextTime(formatTimeBR(item.hora));
                   setPanel(panel === "reschedule" ? null : "reschedule");
                 }}
-                className="min-h-10 rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted"
+                className="min-h-11 rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted"
               >
                 <CalendarClock className="mr-1 size-3.5" />
                 Remarcar
@@ -162,7 +162,7 @@ export function AgendaItemRow({
                   type="button"
                   disabled={busy}
                   onClick={() => onCancelVisit(item)}
-                  className="min-h-10 rounded-xl border border-border bg-background px-3 text-xs font-medium text-muted-foreground hover:bg-muted"
+                  className="min-h-11 rounded-xl border border-border bg-background px-3 text-xs font-medium text-muted-foreground hover:bg-muted"
                 >
                   <XCircle className="mr-1 size-3.5" />
                   Cancelar
@@ -177,7 +177,7 @@ export function AgendaItemRow({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Abrir WhatsApp de ${lead.nome}`}
-              className="inline-flex min-h-10 items-center gap-1 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-whatsapp-foreground hover:opacity-95"
+              className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-whatsapp px-3 text-xs font-semibold text-whatsapp-foreground hover:opacity-95"
             >
               <MessageCircle className="size-3.5" />
               WhatsApp
@@ -190,7 +190,7 @@ export function AgendaItemRow({
             disabled={busy}
             aria-label="Excluir agendamento"
             onClick={() => setPanel(panel === "delete" ? null : "delete")}
-            className="min-h-10 min-w-10 rounded-xl text-muted-foreground hover:bg-overdue-bg hover:text-destructive"
+            className="min-h-11 min-w-11 rounded-xl text-muted-foreground hover:bg-overdue-bg hover:text-destructive"
           >
             <Trash2 className="size-4" />
           </Button>
@@ -220,7 +220,7 @@ export function AgendaItemRow({
                 onComplete(item, visitNote.trim() || undefined);
                 setPanel(null);
               }}
-              className="min-h-10 rounded-xl bg-primary px-3.5 text-xs font-semibold text-primary-foreground"
+              className="min-h-11 rounded-xl bg-primary px-3.5 text-xs font-semibold text-primary-foreground"
             >
               {visitNote.trim() ? "Concluir e salvar anotação" : "Concluir sem anotação"}
             </Button>
@@ -228,7 +228,7 @@ export function AgendaItemRow({
               variant="ghost"
               type="button"
               onClick={() => setPanel(null)}
-              className="min-h-10 rounded-xl border border-border px-3 text-xs font-medium text-foreground"
+              className="min-h-11 rounded-xl border border-border px-3 text-xs font-medium text-foreground"
             >
               Voltar
             </Button>
@@ -248,7 +248,7 @@ export function AgendaItemRow({
                 type="date"
                 value={nextDate}
                 onChange={(e) => setNextDate(e.target.value)}
-                className="min-h-10 rounded-xl border border-input bg-card px-2.5 text-base text-foreground sm:text-sm"
+                className="min-h-11 rounded-xl border border-input bg-card px-2.5 text-base text-foreground sm:text-sm"
               />
             </div>
             <div>
@@ -260,7 +260,7 @@ export function AgendaItemRow({
                 type="time"
                 value={nextTime}
                 onChange={(e) => setNextTime(e.target.value)}
-                className="min-h-10 rounded-xl border border-input bg-card px-2.5 text-base text-foreground sm:text-sm"
+                className="min-h-11 rounded-xl border border-input bg-card px-2.5 text-base text-foreground sm:text-sm"
               />
             </div>
             <Button
@@ -271,7 +271,7 @@ export function AgendaItemRow({
                 onReschedule(item, nextDate, nextTime || null);
                 setPanel(null);
               }}
-              className="min-h-10 rounded-xl bg-primary px-3.5 text-xs font-semibold text-primary-foreground"
+              className="min-h-11 rounded-xl bg-primary px-3.5 text-xs font-semibold text-primary-foreground"
             >
               Salvar
             </Button>
@@ -279,7 +279,7 @@ export function AgendaItemRow({
               variant="ghost"
               type="button"
               onClick={() => setPanel(null)}
-              className="min-h-10 rounded-xl border border-border px-3 text-xs font-medium text-foreground"
+              className="min-h-11 rounded-xl border border-border px-3 text-xs font-medium text-foreground"
             >
               Cancelar
             </Button>
@@ -304,7 +304,7 @@ export function AgendaItemRow({
                 onDelete(item);
                 setPanel(null);
               }}
-              className="min-h-10 rounded-xl bg-destructive px-3 text-xs font-semibold text-destructive-foreground"
+              className="min-h-11 rounded-xl bg-destructive px-3 text-xs font-semibold text-destructive-foreground"
             >
               Confirmar
             </Button>
@@ -312,7 +312,7 @@ export function AgendaItemRow({
               variant="ghost"
               type="button"
               onClick={() => setPanel(null)}
-              className="min-h-10 rounded-xl border border-border bg-card px-3 text-xs font-medium text-foreground"
+              className="min-h-11 rounded-xl border border-border bg-card px-3 text-xs font-medium text-foreground"
             >
               Cancelar
             </Button>

@@ -127,7 +127,7 @@ export function FollowUpConfigModal({
             type="button"
             onClick={onClose}
             aria-label="Fechar"
-            className="min-h-10 min-w-10 rounded-xl text-muted-foreground hover:bg-muted"
+            className="min-h-11 min-w-11 rounded-xl text-muted-foreground hover:bg-muted"
           >
             <X className="size-4" />
           </Button>
@@ -198,7 +198,7 @@ export function FollowUpConfigModal({
                       setFrequenciaDias(String(freq.days));
                       recalculateNextDate(dataInicio, String(freq.days));
                     }}
-                    className={`min-h-9 rounded-lg border px-2.5 text-xs font-medium transition-colors ${
+                    className={`min-h-11 rounded-lg border px-2.5 text-xs font-medium transition-colors ${
                       selected
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border bg-background text-foreground hover:bg-muted"
@@ -212,7 +212,7 @@ export function FollowUpConfigModal({
                 type="button"
                 aria-pressed={isCustomFreq}
                 onClick={() => setIsCustomFreq(true)}
-                className={`min-h-9 rounded-lg border px-2.5 text-xs font-medium transition-colors ${
+                className={`min-h-11 rounded-lg border px-2.5 text-xs font-medium transition-colors ${
                   isCustomFreq
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border bg-background text-foreground hover:bg-muted"
@@ -239,7 +239,7 @@ export function FollowUpConfigModal({
                     setFrequenciaDias(e.target.value);
                     recalculateNextDate(dataInicio, e.target.value);
                   }}
-                  className="min-h-10 w-24 rounded-xl border border-input bg-background px-3 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 sm:text-sm"
+                  className="min-h-11 w-24 rounded-xl border border-input bg-background px-3 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 sm:text-sm"
                 />
                 <span className="text-xs text-muted-foreground">dias</span>
               </div>

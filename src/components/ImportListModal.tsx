@@ -275,7 +275,7 @@ export function ImportListModal({
                         onChange={(e) => updateRow(row.id, { nome: e.target.value })}
                         placeholder="Nome do cliente"
                         aria-label="Nome do cliente"
-                        className="min-h-10 rounded-lg border border-input bg-background px-2.5 text-base text-foreground outline-none focus:border-gold sm:text-sm"
+                        className="min-h-11 rounded-lg border border-input bg-background px-2.5 text-base text-foreground outline-none focus:border-gold sm:text-sm"
                       />
                       <input
                         type="tel"
@@ -283,7 +283,7 @@ export function ImportListModal({
                         onChange={(e) => updateRow(row.id, { telefone: e.target.value })}
                         placeholder="Telefone com DDD"
                         aria-label="Telefone com DDD"
-                        className="min-h-10 rounded-lg border border-input bg-background px-2.5 text-base text-foreground outline-none focus:border-gold sm:text-sm"
+                        className="min-h-11 rounded-lg border border-input bg-background px-2.5 text-base text-foreground outline-none focus:border-gold sm:text-sm"
                       />
                       <input
                         type="text"
@@ -291,7 +291,7 @@ export function ImportListModal({
                         onChange={(e) => updateRow(row.id, { empreendimento: e.target.value })}
                         placeholder="Empreendimento (opcional)"
                         aria-label="Empreendimento"
-                        className="min-h-10 rounded-lg border border-input bg-background px-2.5 text-base text-foreground outline-none focus:border-gold sm:text-sm"
+                        className="min-h-11 rounded-lg border border-input bg-background px-2.5 text-base text-foreground outline-none focus:border-gold sm:text-sm"
                       />
                     </div>
                   </div>

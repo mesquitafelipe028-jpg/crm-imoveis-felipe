@@ -128,7 +128,7 @@ export function LeadAgendaSection({ userId, lead }: LeadAgendaSectionProps) {
             variant="ghost"
             type="button"
             onClick={() => setModalType("Visita")}
-            className="min-h-10 rounded-xl border border-gold/60 bg-gold-soft/55 px-3 text-xs font-semibold text-foreground hover:bg-gold-soft"
+            className="min-h-11 rounded-xl border border-gold/60 bg-gold-soft/55 px-3 text-xs font-semibold text-foreground hover:bg-gold-soft"
           >
             <CalendarPlus className="mr-1 size-3.5 text-gold" />
             Agendar visita
@@ -137,7 +137,7 @@ export function LeadAgendaSection({ userId, lead }: LeadAgendaSectionProps) {
             variant="ghost"
             type="button"
             onClick={() => setModalType("Tarefa")}
-            className="min-h-10 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground hover:bg-muted"
+            className="min-h-11 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground hover:bg-muted"
           >
             <Plus className="mr-1 size-3.5" />
             Nova tarefa
@@ -156,7 +156,7 @@ export function LeadAgendaSection({ userId, lead }: LeadAgendaSectionProps) {
               type="button"
               disabled={moveToVisitMutation.isPending}
               onClick={() => moveToVisitMutation.mutate()}
-              className="min-h-9 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground"
+              className="min-h-11 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground"
             >
               {moveToVisitMutation.isPending ? "Movendo..." : "Sim, mover"}
             </Button>
@@ -164,7 +164,7 @@ export function LeadAgendaSection({ userId, lead }: LeadAgendaSectionProps) {
               variant="ghost"
               type="button"
               onClick={() => setOfferMoveToVisit(false)}
-              className="min-h-9 rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground"
+              className="min-h-11 rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground"
             >
               Agora não
             </Button>
