@@ -548,7 +548,7 @@ function LeadDetailPage() {
               variant="ghost"
               type="button"
               onClick={() => setConfirmDelete(true)}
-              className="min-h-11 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-muted-foreground hover:bg-overdue-bg hover:text-destructive"
+              className="min-h-11 rounded-xl px-3 text-xs font-medium text-muted-foreground hover:bg-overdue-bg hover:text-destructive"
             >
               <Trash2 className="mr-1.5 size-4" />
               Excluir cliente
@@ -617,7 +617,7 @@ function LeadDetailPage() {
 
         <nav
           aria-label="Seções da ficha do cliente"
-          className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+          className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0"
         >
           {SHEET_TABS.map((tab) => {
             const Icon = tab.icon;

@@ -1,6 +1,16 @@
 import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Bell, Calendar, Clock, MessageCircle, Target, Trophy } from "lucide-react";
+import {
+  ArrowRight,
+  Bell,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  ListTodo,
+  MessageCircle,
+  Target,
+  Trophy,
+} from "lucide-react";
 import { buildWhatsAppUrl, formatDateBR, type Lead } from "@/lib/crm-types";
 import type { AgendaItem } from "@/lib/crm-agenda";
 import type { LeadFollowUp } from "@/lib/crm-followups";
@@ -57,6 +67,62 @@ export function DashboardTab({
     [agendaItems, followUps, leads],
   );
 
+  const overdueReminders = reminders.filter((item) => item.isOverdue).length;
+  const todayReminders = reminders.length - overdueReminders;
+  const longStalled = stalledLeads.filter((entry) => entry.daysStalled >= 7).length;
+  const actionQueue = [
+    ...(overdueReminders > 0
+      ? [
+          {
+            label: `${overdueReminders} ${overdueReminders === 1 ? "compromisso atrasado" : "compromissos atrasados"}`,
+            hint: "Resolver primeiro",
+            onClick: onOpenAgenda,
+            urgent: true,
+          },
+        ]
+      : []),
+    ...(metrics.retornosPendentes > 0
+      ? [
+          {
+            label: `${metrics.retornosPendentes} ${metrics.retornosPendentes === 1 ? "retorno pendente" : "retornos pendentes"}`,
+            hint: "Chamar no WhatsApp",
+            onClick: onOpenFollowUps,
+            urgent: overdueReminders === 0,
+          },
+        ]
+      : []),
+    ...(todayReminders > 0
+      ? [
+          {
+            label: `${todayReminders} ${todayReminders === 1 ? "compromisso hoje" : "compromissos hoje"}`,
+            hint: "Ver a agenda do dia",
+            onClick: onOpenAgenda,
+            urgent: false,
+          },
+        ]
+      : []),
+    ...(metrics.novosLeads > 0
+      ? [
+          {
+            label: `${metrics.novosLeads} ${metrics.novosLeads === 1 ? "cliente novo" : "clientes novos"} sem primeiro contato`,
+            hint: "Abrir o funil",
+            onClick: onOpenFunnel,
+            urgent: false,
+          },
+        ]
+      : []),
+    ...(longStalled > 0
+      ? [
+          {
+            label: `${longStalled} ${longStalled === 1 ? "lead parado" : "leads parados"} há 7 dias ou mais`,
+            hint: "Retomar antes de esfriar",
+            onClick: onOpenFunnel,
+            urgent: false,
+          },
+        ]
+      : []),
+  ];
+
   const metricCards = [
     { label: "Total de clientes", value: metrics.totalClientes, onClick: onOpenFunnel },
     { label: "Novos clientes", value: metrics.novosLeads, onClick: onOpenFunnel },
@@ -83,6 +149,57 @@ export function DashboardTab({
 
   return (
     <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6 px-4 py-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-6">
+      <section
+        aria-label="O que fazer agora"
+        className="rounded-2xl border border-primary/35 bg-primary/5 p-4 shadow-xs"
+      >
+        <h2 className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-foreground">
+          <ListTodo className="size-4 text-gold" aria-hidden="true" />
+          O que fazer agora
+        </h2>
+        {actionQueue.length === 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+              <CheckCircle2 className="size-4 shrink-0 text-primary" aria-hidden="true" />
+              Tudo em dia: nenhum retorno atrasado nem cliente novo esperando.
+            </p>
+            <Button
+              variant="ghost"
+              type="button"
+              onClick={onOpenFunnel}
+              className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-border bg-card px-3.5 text-xs font-semibold text-foreground hover:bg-muted"
+            >
+              Ver o funil
+              <ArrowRight className="size-3.5" />
+            </Button>
+          </div>
+        ) : (
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {actionQueue.map((item) => (
+              <li key={item.label}>
+                <button
+                  type="button"
+                  onClick={item.onClick}
+                  className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left transition-colors ${
+                    item.urgent
+                      ? "border-destructive/40 bg-overdue-bg hover:opacity-90"
+                      : "border-border bg-card hover:border-gold/60 hover:bg-accent/40"
+                  }`}
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-semibold text-foreground">
+                      {item.label}
+                    </span>
+                    <span className="block text-xs text-muted-foreground">{item.hint}</span>
+                  </span>
+                  <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       <section aria-label="Indicadores principais">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {metricCards.map((card) => (
@@ -92,9 +209,9 @@ export function DashboardTab({
               onClick={card.onClick}
               className={`flex min-h-[88px] flex-col justify-between rounded-2xl border p-3.5 text-left shadow-xs transition-colors hover:border-gold/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
                 card.gold
-                  ? "border-gold/55 bg-gold-soft/45"
+                  ? "border-gold/55 bg-gold-soft/45 sm:col-span-3 lg:col-span-2"
                   : "border-border bg-card hover:bg-accent/40"
-              }`}
+              } ${card.value === 0 && !card.gold ? "opacity-60" : ""}`}
             >
               <div className="flex items-start justify-between gap-2">
                 <span className="text-xs font-medium leading-snug text-muted-foreground">
@@ -151,7 +268,10 @@ export function DashboardTab({
             Quantos entram em cada etapa e quantos avançam para a próxima.
           </p>
           {stageConversion.points.length === 0 || stageConversion.totalEntered === 0 ? (
-            <p className="py-6 text-center text-sm text-muted-foreground">Sem dados ainda</p>
+            <p className="py-6 text-center text-sm text-muted-foreground">
+              Ainda sem movimento no funil. Quando os leads avançarem de etapa, a conversão
+              aparece aqui.
+            </p>
           ) : (
             <ul className="flex flex-col gap-3">
               {stageConversion.points.map((point) => (
@@ -188,7 +308,10 @@ export function DashboardTab({
             Vendas e conversão de cada origem de lead.
           </p>
           {originConversion.length === 0 ? (
-            <p className="py-6 text-center text-sm text-muted-foreground">Sem dados ainda</p>
+            <p className="py-6 text-center text-sm text-muted-foreground">
+              Nenhuma origem registrada ainda. Cadastre leads com a origem para comparar de onde
+              vêm as vendas.
+            </p>
           ) : (
             <ul className="flex flex-col divide-y divide-border">
               {originConversion.map((entry) => (
@@ -226,7 +349,8 @@ export function DashboardTab({
         </p>
         {stalledLeads.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">
-            Nenhum lead em atendimento no momento
+            Nenhum lead em atendimento no momento. Bom sinal ou funil vazio: confira os clientes
+            novos no funil.
           </p>
         ) : (
           <>
@@ -268,9 +392,9 @@ export function DashboardTab({
                   .map((entry) => (
                     <li
                       key={entry.status}
-                      className="flex items-center justify-between gap-2 text-xs text-muted-foreground"
+                      className="flex items-center justify-between gap-2 rounded-lg bg-muted/50 px-2.5 py-1.5 text-xs text-muted-foreground"
                     >
-                      <span className="truncate">
+                      <span className="min-w-0 truncate">
                         {entry.status} ({entry.count})
                       </span>
                       <span className="shrink-0 font-semibold text-foreground">
@@ -314,9 +438,19 @@ export function DashboardTab({
         </div>
 
         {reminders.length === 0 ? (
-          <p className="py-6 text-center text-sm text-muted-foreground">
-            Nenhum compromisso para hoje
-          </p>
+          <div className="flex flex-col items-center gap-2 py-5 text-center">
+            <CheckCircle2 className="size-5 text-primary" aria-hidden="true" />
+            <p className="text-sm text-muted-foreground">Nenhum compromisso para hoje.</p>
+            <Button
+              variant="ghost"
+              type="button"
+              onClick={onOpenAgenda}
+              className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-border bg-background px-3.5 text-xs font-semibold text-foreground hover:bg-muted"
+            >
+              Ver agenda completa
+              <ArrowRight className="size-3.5" />
+            </Button>
+          </div>
         ) : (
           <ul className="divide-y divide-border">
             {reminders.map((item) => (

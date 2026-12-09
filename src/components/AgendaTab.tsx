@@ -496,8 +496,12 @@ export function AgendaTab({
       )}
 
       {isAllEmpty ? (
-        <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">
-          <p className="text-sm font-medium text-muted-foreground">Nada agendado</p>
+        <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-10 text-center">
+          <p className="text-sm font-semibold text-foreground">Nada agendado</p>
+          <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">
+            Sem retornos nem compromissos por aqui. Abra a ficha de um cliente e use
+            &ldquo;Agendar&rdquo; ou configure um follow-up para não perder o próximo contato.
+          </p>
         </div>
       ) : (
         <>

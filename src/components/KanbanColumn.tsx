@@ -1,5 +1,5 @@
 import { useDroppable } from "@dnd-kit/core";
-import { ChevronLeft, ChevronRight, FileUp } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileUp, Inbox } from "lucide-react";
 import { STAGE_COLOR_VAR, type Lead, type LeadStatus } from "@/lib/crm-types";
 import { LeadCard } from "./LeadCard";
 
@@ -134,8 +134,12 @@ export function KanbanColumn({
           </button>
         )}
         {isEmpty ? (
-          <div className="flex items-center justify-center rounded-xl border border-dashed border-border/70 px-2 py-3 text-center text-[11px] text-muted-foreground">
-            Vazia
+          <div className="flex flex-col items-center gap-1.5 rounded-xl border border-dashed border-border/70 px-2 py-5 text-center">
+            <Inbox className="size-4 text-muted-foreground" aria-hidden="true" />
+            <p className="text-xs font-medium text-muted-foreground">Nenhum lead nesta etapa</p>
+            <p className="text-[11px] leading-snug text-muted-foreground">
+              Arraste um cartão para cá ou use o botão Mover.
+            </p>
           </div>
         ) : (
           leads.map((lead) => (

@@ -239,7 +239,11 @@ export function LeadCard({
           rel="noopener noreferrer"
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
-          className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-whatsapp px-3 text-xs font-semibold text-whatsapp-foreground transition-opacity hover:opacity-90"
+          className={`inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors ${
+            returnLabel && returnLabel.tone !== "future"
+              ? "bg-whatsapp text-whatsapp-foreground hover:opacity-90"
+              : "border border-whatsapp/55 bg-card text-whatsapp hover:bg-whatsapp/10"
+          }`}
         >
           <MessageCircle className="size-3.5 shrink-0" />
           WhatsApp

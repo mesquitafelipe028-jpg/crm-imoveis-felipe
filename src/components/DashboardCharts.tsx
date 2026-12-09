@@ -46,7 +46,7 @@ export function DashboardCharts({
       <div className="rounded-2xl border border-border bg-card p-4 shadow-xs lg:col-span-2">
         <h2 className="mb-3 text-sm font-semibold text-foreground">Leads por etapa</h2>
         {!hasLeads ? (
-          <p className="py-10 text-center text-sm text-muted-foreground">Sem dados ainda</p>
+          <p className="py-6 text-center text-sm text-muted-foreground">Sem dados ainda. Cadastre leads para o gráfico aparecer.</p>
         ) : (
           <div className="h-[320px] w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -95,7 +95,7 @@ export function DashboardCharts({
       <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
         <h2 className="mb-3 text-sm font-semibold text-foreground">Leads por origem</h2>
         {byOrigin.length === 0 ? (
-          <p className="py-10 text-center text-sm text-muted-foreground">Sem dados ainda</p>
+          <p className="py-6 text-center text-sm text-muted-foreground">Sem dados ainda. Cadastre leads para o gráfico aparecer.</p>
         ) : (
           <div className="flex flex-col items-center gap-4 sm:flex-row">
             <div className="h-[190px] w-full sm:w-1/2">
@@ -159,7 +159,7 @@ export function DashboardCharts({
           Novos leads por semana (últimas 8 semanas)
         </h2>
         {!hasWeeklyData ? (
-          <p className="py-10 text-center text-sm text-muted-foreground">Sem dados ainda</p>
+          <p className="py-6 text-center text-sm text-muted-foreground">Sem dados ainda. Cadastre leads para o gráfico aparecer.</p>
         ) : (
           <div className="h-[190px] w-full">
             <ResponsiveContainer width="100%" height="100%">

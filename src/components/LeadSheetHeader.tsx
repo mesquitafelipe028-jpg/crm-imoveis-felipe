@@ -81,7 +81,7 @@ export function LeadSheetHeader({
             ) : (
               <span className="inline-flex items-center gap-1 rounded-full bg-credit-pending-bg px-2.5 py-1 text-xs font-semibold text-credit-pending-fg">
                 <FileWarning className="size-3.5" />
-                Documentação incompleta ({docSummary.verifiedCount}/{docSummary.total} conferidos)
+                Documentação incompleta ({docSummary.verifiedCount}/{docSummary.total})
               </span>
             )}
 
@@ -129,12 +129,12 @@ export function LeadSheetHeader({
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2 sm:shrink-0">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:shrink-0">
           <a
             href={buildWhatsAppUrl(lead.telefone)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-4 text-sm font-semibold text-whatsapp-foreground hover:opacity-95 sm:flex-none"
+            className="col-span-2 inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-whatsapp px-4 text-sm font-semibold text-whatsapp-foreground hover:opacity-95 sm:col-span-1 sm:min-h-11 sm:flex-none"
           >
             <MessageCircle className="size-4" />
             WhatsApp
@@ -150,7 +150,7 @@ export function LeadSheetHeader({
             variant="ghost"
             type="button"
             onClick={onConfigureFollowUp}
-            className="min-h-11 flex-1 rounded-xl border border-primary/40 bg-primary/10 px-4 text-sm font-semibold text-primary hover:bg-primary/15 sm:flex-none"
+            className="min-h-11 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground sm:flex-none"
           >
             <Repeat className="mr-1.5 size-4" />
             Configurar Follow-up
@@ -170,7 +170,7 @@ export function LeadSheetHeader({
             variant="ghost"
             type="button"
             onClick={onQuickSchedule}
-            className="min-h-11 flex-1 rounded-xl border border-gold/60 bg-gold-soft/55 px-4 text-sm font-semibold text-foreground hover:bg-gold-soft sm:flex-none"
+            className="min-h-11 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground sm:flex-none"
           >
             <CalendarPlus className="mr-1.5 size-4 text-gold" />
             Agendar
