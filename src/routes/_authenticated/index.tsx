@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   DndContext,
   DragOverlay,
@@ -435,7 +435,7 @@ function FunnelPage() {
         <div
           role="tablist"
           aria-label="Visualização do CRM"
-          className="mx-auto mt-3 flex max-w-screen-2xl gap-2 overflow-x-auto pb-0.5"
+          className="mx-auto mt-3 flex max-w-screen-2xl flex-wrap gap-2 pb-0.5"
         >
           <Button
             variant="ghost"
@@ -503,6 +503,12 @@ function FunnelPage() {
               </span>
             )}
           </Button>
+          <Link
+            to="/empreendimentos"
+            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-border bg-background px-4 text-sm font-semibold text-foreground hover:bg-muted sm:flex-none"
+          >
+            Empreendimentos
+          </Link>
         </div>
       </header>
 
@@ -727,8 +733,8 @@ function FunnelPage() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deleteMutation.isPending} className="min-h-11">
-                Cancelar
-              </AlertDialogCancel>
+              Cancelar
+            </AlertDialogCancel>
             <AlertDialogAction
               disabled={deleteMutation.isPending}
               onClick={(e) => {
