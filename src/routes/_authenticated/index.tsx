@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   DndContext,
   DragOverlay,
@@ -503,12 +503,6 @@ function FunnelPage() {
               </span>
             )}
           </Button>
-          <Link
-            to="/empreendimentos"
-            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-border bg-background px-4 text-sm font-semibold text-foreground hover:bg-muted sm:flex-none"
-          >
-            Empreendimentos
-          </Link>
         </div>
       </header>
 
